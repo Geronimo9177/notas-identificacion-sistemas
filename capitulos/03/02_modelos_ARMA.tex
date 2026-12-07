@@ -1,0 +1,800 @@
+% Tangirala [Cap. 9] p. 204–234
+
+% \begin{itemize}
+%     \item Linear stationary processes
+%     \begin{itemize}
+%         \item Non-Uniqueness of Time-Series Models
+%     \end{itemize}
+
+%     \item Moving average models (MA)
+%     \begin{itemize}
+%         \item ACVF Signature of an MA Process
+%         \item Invertibility of an MA Process
+%     \end{itemize}
+    
+%     \item Auto-regressive models (AR)
+%     \begin{itemize}
+%         \item Stationary Representations
+%         \item ACF of AR Processes
+%         \item Order Determination and PACF
+%         \item Alternative Representations of the AR Process
+%         \item Equivalence Between AR and MA Representations
+%     \end{itemize}
+    
+%     \item Auto-regressive moving average models (ARMA)
+    
+%     \item Auto-regressive integrated moving average models (ARIMA)
+% \end{itemize}
+
+\section{Modelos para Procesos Lineales Estacionarios}
+
+La idea fundamental en la modelación de procesos aleatorios estacionarios es la siguiente: cualquier proceso aleatorio (estacionario) puede considerarse como la suma de una parte predecible y un componente impredecible:
+
+\begin{equation}
+v[k] = \hat{v}[k] + e[k]
+\label{eq:modelacion_basica}
+\end{equation}
+
+donde \( \hat{v}[k] \) representa la parte predecible del proceso y \( e[k] \) es un componente aleatorio ideal impredecible, típicamente modelado como ruido blanco o, en general, como un proceso i.i.d. (independiente e idénticamente distribuido). Este segundo término es un componente indispensable de cualquier proceso aleatorio, ya que, si estuviera ausente, \( v[k] \) se reduciría a un proceso determinista. En cambio, si el primer término fuera cero, \( v[k] \) tendría únicamente características de ruido blanco.
+
+Dadas \( P \) observaciones pasadas del proceso, el objetivo de la modelación es construir un predictor \( \hat{v}^\star[k] \) tal que el error de predicción no contenga ningún componente predecible. En otras palabras, se desea que el error de predicción:
+
+\begin{equation}
+\varepsilon[k] = v[k] - \hat{v}^\star[k]
+\label{eq:error_prediccion}
+\end{equation}
+
+presente características de ruido blanco o, idealmente, de un proceso i.i.d.
+
+Ahora bien, el mejor predictor de \( v[k] \) es su valor esperado condicional dado su pasado:
+
+\begin{equation}
+\hat{v}^\star[k] = \mathbb{E}\left( v[k] \mid \{ v[k-1], v[k-2], \ldots, v[k-P] \} \right)
+\label{eq:prediccion_condicional}
+\end{equation}
+
+Aunque el resultado de la ecuación~\eqref{eq:prediccion_condicional} es teóricamente atractivo, su aplicación práctica es difícil, ya que el cálculo del valor esperado condicional requiere conocer las funciones de densidad de probabilidad condicionales, las cuales no suelen estar disponibles.
+
+Una alternativa más sencilla consiste en asumir que las observaciones siguen una distribución conjunta Gaussiana. Bajo esta suposición, la esperanza condicional se convierte en una función lineal de las observaciones pasadas\footnote{El signo negativo en los coeficientes se introduce para que la ecuación en diferencias de \( v[k] \) tenga signos positivos en los coeficientes.}:
+
+\begin{equation}
+\hat{v}^\star[k] = \sum_{i=1}^{P} (-d_i)\, v[k - i]
+\label{eq:prediccion_lineal}
+\end{equation}
+
+Cuando el proceso real no satisface la hipótesis de gaussianidad conjunta, el predictor lineal es subóptimo, pero sigue siendo una opción manejable y aplicable en la práctica.
+
+Sustituyendo el predictor lineal~\eqref{eq:prediccion_lineal} en la expresión~\eqref{eq:modelacion_basica} se obtiene una ecuación en diferencias para el proceso \( v[k] \):
+
+\begin{equation}
+v[k] + \sum_{i=1}^{P} d_i\, v[k - i] = e[k]
+\label{eq:ecuacion_diferencias_p}
+\end{equation}
+
+Esta ecuación presenta una fuerte analogía con la descripción en diferencias de sistemas LTI deterministas vista en el \textcolor{red}{Capítulo 2}. Una observación clave es que podemos tratar la señal de ruido blanco \( e[k] \) como una función de entrada para la ecuación en diferencias. Es importante destacar, sin embargo, que esta entrada de ruido blanco es ficticia y aleatoria, a diferencia de la entrada en un sistema determinista.
+
+Para representar un proceso aleatorio dado en la forma de ecuación en diferencias es necesario cumplir un conjunto de condiciones dadas por el resultado de la factorización espectral. Suponiendo que estas condiciones se cumplen para los procesos que nos interesan, ahora es posible definir conceptos como linealidad, estabilidad, etc., en el dominio de procesos aleatorios.
+
+\subsection*{Proceso aleatorio lineal como filtro}
+
+La implicación más valiosa de la discusión anterior es la siguiente:
+
+\begin{quote}
+\textit{(Casi todos) los procesos aleatorios estacionarios pueden representarse como salidas de filtros lineales invariantes en el tiempo (LTI) excitados por señales de ruido blanco.}
+\end{quote}
+
+\begin{equation}
+v[k] = H(z^{-1})\,e[k]
+\end{equation}
+
+La representación anterior es altamente beneficiosa en el contexto de la identificación de sistemas, ya que permite modelar tanto los efectos determinísticos como los estocásticos dentro de un marco unificado: los sistemas LTI.
+
+Además, los conceptos de la teoría de sistemas lineales desarrollados para procesos deterministas pueden, con ciertas precauciones y modificaciones, trasladarse también al estudio de procesos aleatorios.
+
+A continuación, se introduce la definición de linealidad para un proceso aleatorio estacionario.
+
+\subsection{Procesos lineales estacionarios}
+
+Un proceso estacionario se denomina lineal si, y solo si, puede representarse como:
+\begin{equation}
+v[k] = \sum_{n = -\infty}^{\infty} h[n]\, e[k - n] \qquad \forall k
+\label{eq:linear_process}
+\end{equation}
+donde \( e[k] \sim \text{WN}(0, \sigma_e^2) \) es un proceso de ruido blanco con media cero y varianza constante, y los coeficientes \( h[n] \) cumplen:
+\begin{equation}
+\sum_{n = -\infty}^{\infty} |h[n]| < \infty
+\label{eq:linear_process_summability}
+\end{equation}
+
+En otras palabras, un proceso estacionario se considera lineal si puede expresarse como una combinación ponderada de las realizaciones pasadas, presentes y futuras de un proceso de ruido blanco, siempre que la suma de los valores absolutos de los coeficientes sea finita.
+
+Algunas observaciones importantes:
+
+\begin{itemize}
+    \item[1.] La suma en \eqref{eq:linear_process} incluye contribuciones pasadas y futuras del proceso de ruido blanco. Este tipo de representación no es adecuada para aplicaciones prácticas. Por ello, frecuentemente se restringe el análisis a procesos causales, es decir, aquellos en los que \( h[n] = 0 \) para \( n < 0 \).
+
+    \item[2.] En ciertos enfoques, especialmente en el análisis de series temporales no lineales, el proceso de ruido blanco es reemplazado por un proceso i.i.d. (independiente e idénticamente distribuido). Sin embargo, en estas notas asumimos que la entrada es un proceso de ruido blanco, lo cual resulta suficiente para el estudio de procesos lineales y su identificación.
+\end{itemize}
+
+\subsubsection{Estacionariedad y estabilidad} \label{cap:estacio-estab}
+
+La condición de convergencia absoluta de los coeficientes \( \{h[n]\} \) en la representación lineal \eqref{eq:linear_process} no solo es suficiente, sino también necesaria para que el proceso \( v[k] \) sea estacionario. Esta exigencia asegura que la serie de la salida converja absolutamente con probabilidad 1, lo cual garantiza una varianza finita y una estructura de correlación bien definida. 
+
+Dicha condición es análoga al criterio de estabilidad de sistemas LTI deterministas, donde también se requiere que la respuesta al impulso sea absolutamente sumable (ver ecuación de estabilidad del \textcolor{red}{Capítulo 2} ).
+
+Como consecuencia de estas observaciones, es posible ofrecer una definición alternativa de proceso lineal estacionario:
+
+\begin{quote}
+Un proceso estacionario se considera lineal si, y solo si, puede representarse como la salida de un sistema LTI estable excitado por una señal de ruido blanco gaussiano.
+\end{quote}
+
+\subsubsection{Rol de los modelos de series temporales en la identificación}
+
+Es importante destacar el papel que desempeña el modelo de proceso lineal estacionario (ver ecuación~\eqref{eq:linear_process}) en el contexto de la identificación de sistemas. Este modelo resulta útil de dos maneras fundamentales:
+
+\begin{enumerate}
+    \item \textbf{Modelar la parte estocástica de \( y[k] \):} El objetivo es predecir aquella componente de la salida que no puede ser explicada por la entrada, es decir, los residuos. La ventaja de utilizar la representación lineal es que tanto el modelo determinista como el modelo de ruido pueden formularse dentro del mismo marco de sistemas LTI. No obstante, la estimación del modelo de ruido suele ser más desafiante, ya que implica inferir propiedades adicionales del proceso \( e[k] \).
+    
+    \item \textbf{Desarrollar una representación conjunta estacionaria para el sistema entrada-salida:} Este enfoque es ampliamente utilizado en esquemas de identificación en lazo cerrado, donde tanto \( y[k] \) como \( u[k] \) se modelan como procesos estacionarios lineales. Esto permite capturar la relación estadística entre ambas señales de forma coherente y simétrica.
+\end{enumerate}
+
+Al igual que ocurre con los sistemas LTI deterministas, un proceso estacionario lineal como el de \eqref{eq:linear_process} puede representarse de múltiples formas equivalentes. A continuación se exploran brevemente estas representaciones.
+
+
+\subsubsection{Forma de convolución}
+
+La ecuación~\eqref{eq:linear_process} guarda una fuerte similitud con la forma de convolución clásica utilizada para describir sistemas LTI deterministas:
+
+\begin{equation}
+y[k] = \sum_{n = -\infty}^{\infty} g[n]\, u[k - n]
+\end{equation}
+
+En este contexto, la secuencia \( \{h[n]\} \) puede interpretarse como la respuesta al impulso del proceso aleatorio generador de \( v[k] \).
+
+\subsubsection{Representación mediante función de transferencia}
+
+Usando la notación del operador de retardo \( q^{-1} \), la ecuación~\eqref{eq:linear_process} puede reescribirse como:
+
+\begin{equation}
+v[k] = H(q^{-1})\, e[k], \qquad \text{donde} \quad H(q^{-1}) = \sum_{n = -\infty}^{\infty} h[n]\, q^{-n}
+\end{equation}
+
+Alternativamente, se puede definir una función de transferencia en el dominio de \( z^{-1} \):
+
+\begin{equation}
+H(z^{-1}) = \sum_{n = -\infty}^{\infty} h[n]\, z^{-n}
+\end{equation}
+
+Esta función de transferencia puede utilizarse de la misma manera que en el análisis de sistemas deterministas. Por ejemplo, puede representar la relación entre dos procesos estacionarios \( y[k] \) y \( w[k] \) mediante un sistema lineal:
+
+\begin{equation}
+y[k] = \tilde{H}(z^{-1})\, w[k]
+\end{equation}
+
+Este tipo de representación es especialmente útil en problemas de identificación, particularmente cuando la señal de entrada también es aleatoria o presenta características estocásticas.
+
+\subsubsection{Función de respuesta en frecuencia}
+
+A partir de la secuencia de respuesta al impulso \( h[n] \), es posible construir una función de respuesta en frecuencia (FRF, por sus siglas en inglés) utilizando la Transformada Discreta de Fourier (DTFT):
+
+\begin{equation}
+H(e^{-j\omega}) = \sum_{n = 0}^{\infty} h[n]\, e^{-j\omega n}
+\end{equation}
+
+Esta función de respuesta en frecuencia tiene una interpretación análoga a la de un filtro lineal en el caso determinista. Es decir, el proceso \( v[k] \) puede entenderse como una versión filtrada del ruido blanco \( e[k] \).
+
+\subsubsection{No unicidad en los modelos de series temporales}
+
+El modelado de series temporales tiene como objetivo estimar los coeficientes \( h[\cdot] \) a partir de una realización finita del proceso \( v[k] \). Sin embargo, debido a que la entrada del modelo (ruido blanco \( e[k] \)) es desconocida y aleatoria, esta tarea presenta desafíos particulares. Además de estimar los coeficientes del sistema, otro objetivo importante en este tipo de modelado es estimar la varianza del término de ruido \( \sigma_e^2 \).
+
+No obstante, esta estimación no es única: el par \( \left(\alpha H(q^{-1}), \frac{\sigma_e^2}{\alpha^2} \right) \), con \( \alpha \in \mathbb{R} \), produce exactamente el mismo modelo para \( v[k] \). Esto da lugar a un problema de \textit{identificabilidad}, ya que múltiples combinaciones de \( H(q^{-1}) \) y \( \sigma_e^2 \) pueden generar la misma salida.
+Una manera sencilla de resolver esta ambigüedad es normalizar el primer coeficiente del polinomio \( H(q^{-1}) \), fijándolo en 1:
+
+\begin{equation}
+h_0 = 1
+\end{equation}
+
+Con esta normalización, el modelo toma la forma:
+
+\begin{equation}
+H(q^{-1}) = 1 + h_1 q^{-1} + h_2 q^{-2} + \cdots
+\end{equation}
+
+Otra fuente de no unicidad se relaciona con el concepto de retardo. En el contexto de modelos univariados, no es posible identificar el retardo de la señal de entrada, ya que \( e[k - D] \) y \( e[k] \) tienen la misma varianza debido a la estacionariedad. Como resultado, no se puede distinguir entre un modelo con retardo y uno sin él a partir de la salida observada.
+
+El resultado de factorización espectral formaliza esta observación: la función de transferencia en frecuencia \( H(e^{-j\omega}) \) solo puede identificarse de forma única hasta un término de fase. Es decir, tanto \( H(e^{-j\omega}) \) como \( H(e^{-j\omega})e^{-j\omega D} \) son soluciones igualmente válidas para un mismo proceso.
+
+A partir de esta discusión, podemos introducir tres representaciones comunes para procesos lineales aleatorios:
+
+\begin{itemize}
+    \item La representación en convolución finita (o media móvil), análoga a los modelos FIR deterministas.
+    \item La representación en ecuaciones en diferencias (o autorregresiva), similar a los modelos en diferencias del dominio determinista.
+    \item La representación en función de transferencia (modelo ARMA), que combina efectos autorregresivos y de media móvil, equivalente a la forma racional de función de transferencia.
+\end{itemize}
+
+Estas representaciones se estudiarán en detalle en las siguientes secciones.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Modelos de Media Móvil (MA)}
+
+La representación de media móvil de orden \( M \) se expresa como:
+\begin{equation}
+v[k] = \sum_{n=1}^{M} h[n]\, e[k - n] + e[k]
+\label{eq:ma_model}
+\end{equation}
+
+Esta expresión guarda una estrecha analogía con los modelos FIR vistos en sistemas deterministas. En este caso, se supone que el proceso \( v[k] \) evoluciona como una combinación lineal de \( M \) perturbaciones pasadas \( e[k - n] \), además de una incertidumbre inevitable \( e[k] \) en el instante actual.
+
+La correspondiente representación en función de transferencia es:
+\begin{align}
+H_{\text{MA}}(z^{-1}) &= 1 + \sum_{n=1}^{M} h[n]\, z^{-n}
+\end{align}
+
+Al igual que los modelos FIR representan procesos estables, los modelos MA de orden finito representan procesos que siempre son estacionarios, siempre que los coeficientes de representación sean finitos, es decir, \( |h[n]| < \infty \) para todo \( n \). Por otro lado, un proceso MA de orden infinito solo será estacionario si la secuencia \( \{h[n]\} \) es absolutamente convergente, es decir, si la suma de los valores absolutos de todos sus coeficientes es finita.
+
+\subsubsection{Comportamiento característico de la ACF en procesos MA}
+
+Los procesos de media móvil (MA) presentan un comportamiento característico en su función de auto-correlación (ACF): para un modelo MA de orden \( M \), la ACF se anula para todos los retardos \( |l| > M \). Es decir, la correlación se limita a los \( M \) primeros retardos, lo que produce un corte abrupto en la ACF. Debido a esta propiedad, estos procesos también se conocen como procesos M-correlacionados. Esta estructura particular de la ACF constituye una herramienta útil para identificar el orden adecuado del modelo a partir de datos.
+
+
+\begin{examplebox}[Ejemplo: ACF de un proceso MA(1)]
+
+Consideremos un proceso de media móvil de primer orden (MA(1)) definido por la ecuación en diferencias:
+\begin{equation}
+v[k] = e[k] + c_1 e[k - 1]
+\end{equation}
+donde \( e[k] \sim \text{WN}(0, \sigma_e^2) \) es un proceso de ruido blanco con media cero y varianza constante, y \( c_1 \in \mathbb{R} \) es un parámetro finito.
+
+La función de auto-covarianza teórica del proceso se obtiene aplicando la definición clásica presentada en la ecuación \ref{eq:ACVF_s}:
+
+\begin{align}
+\sigma_{vv}[l] &= \mathbb{E} \left[ (v[k] - \mu_v)(v[k - l] - \mu_v) \right] \nonumber \\
+               &= \mathbb{E} \left[ (e[k] + c_1 e[k - 1])(e[k - l] + c_1 e[k - l - 1]) \right] \nonumber \\
+               &= \mathbb{E}[e[k]e[k - l]] + c_1 \mathbb{E}[e[k]e[k - l - 1]] \nonumber \\
+               &\quad + c_1 \mathbb{E}[e[k - 1]e[k - l]] + c_1^2 \mathbb{E}[e[k - 1]e[k - l - 1]] \nonumber \\
+               &= \sigma_{ee}[l] + c_1 \sigma_{ee}[l + 1] + c_1 \sigma_{ee}[l - 1] + c_1^2 \sigma_{ee}[l]
+\end{align}
+
+Dado que \( e[k] \) es un proceso de ruido blanco, recordemos que su función de auto-covarianza es:
+
+\[
+\sigma_{ee}[l] =
+\begin{cases}
+\sigma_e^2, & l = 0 \\
+0, & l \neq 0
+\end{cases}
+\]
+
+Entonces, evaluando para diferentes retardos:
+
+\begin{equation}
+\sigma_{vv}[l] =
+\begin{cases}
+(1 + c_1^2)\sigma_e^2, & l = 0 \\
+c_1 \sigma_e^2, & l = \pm1 \\
+0, & |l| \geq 2
+\end{cases}
+\end{equation}
+
+Finalmente, la función de auto-correlación (ACF) se obtiene normalizando:
+
+\begin{equation}
+\rho_{vv}[l] =
+\begin{cases}
+1, & l = 0 \\
+\dfrac{c_1}{1 + c_1^2}, & l = \pm 1 \\
+0, & |l| \geq 2
+\end{cases}
+\end{equation}
+
+
+La figura \ref{fig:acf_ma1} muestra un bosquejo de la ACF correspondiente a un proceso MA(1). A partir de los resultados obtenidos, se destacan tres características importantes:
+
+\begin{itemize}
+    \item La ACF presenta un corte abrupto después del retardo \( l = 1 \).
+    \item La ACF es independiente de la varianza del ruido blanco.
+    \item El hecho de que \( \rho_{vv}[l] = 0 \) para \( |l| \geq 2 \) implica que no se puede predecir el proceso más allá de un paso temporal hacia el futuro.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{images/ACF_MA1.eps}
+    \caption{Función de auto-correlación estimada de un proceso MA(1) simulado con \( c_1 = 0.8 \). Se observa el corte abrupto en \( l = 1 \).}
+    \label{fig:acf_ma1}
+\end{figure}
+
+\end{examplebox}
+
+\subsubsection{Invertibilidad de modelos MA}
+
+Construir un modelo de series de tiempo implica tanto la estimación de los parámetros del modelo \( H(q^{-1}) \), como de la varianza \( \sigma_e^2 \) del proceso de ruido blanco. Una propiedad útil de la ACF es que esta es independiente de la varianza de \( e[k] \), lo cual la convierte en una herramienta valiosa para la estimación de los coeficientes del modelo.
+
+Sin embargo, dada una función de auto-correlación (ACF), pueden existir dos modelos MA diferentes que generen exactamente la misma ACF: uno con ceros dentro del círculo unitario y otro con ceros fuera de él. Esta ambigüedad está relacionada con la no unicidad de la factorización espectral.
+
+Ante esta situación, surge la pregunta: ¿son ambos modelos aceptables, o solo uno de ellos? La respuesta depende del propósito del modelo. En la mayoría de aplicaciones prácticas, como la predicción, se requiere que el modelo produzca predicciones estables. Este criterio impone una restricción adicional sobre la localización de los ceros del modelo.
+
+De hecho, una expresión general para la predicción de modelos de ruido \textcolor{red}{se desarrollara mas adelante y} se expresa como:
+\begin{equation}
+\hat{v}[k + 1 | k] = \left( 1 - H^{-1}(q^{-1}) \right) v[k + 1]
+\end{equation}
+donde \( H^{-1}(q^{-1}) \) representa el inverso del modelo original.
+
+En este contexto, se dice que un modelo MA(\(M\)) es invertible si y solo si todas las raíces (en términos de \( z^{-1} \)) de la ecuación característica:
+\begin{equation}
+H(z^{-1}) = 1 + \sum_{n=1}^{M} h_n z^{-n}
+\end{equation}
+se encuentran fuera del círculo unitario. Equivalente a esto, se requiere que todos los ceros de \( H(z^{-1}) \) estén dentro del círculo unitario (recordando que por convención los ceros y polos se expresan en función de \( z \), no de \( z^{-1} \)).
+
+La demostración de esta condición se basa en exigir que el inverso del modelo  sea estable. Los polos del inverso son precisamente los ceros de la función de transferencia original, de ahí la necesidad de que estos se encuentren dentro del círculo unitario.
+
+\begin{examplebox}[Ejemplo: Ajuste de un modelo MA a una serie simulada]
+
+
+Para ilustrar el procedimiento básico de ajuste de modelos MA, consideremos una serie de \( N = 2000 \) muestras generada artificialmente. La Figura \ref{fig:ma_model_fit} muestra un fragmento de esta serie (panel izquierdo), junto con su función de auto-correlación estimada hasta un retardo máximo de 20 (panel derecho). Las líneas punteadas representan los niveles de significancia al 99\%.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/MA_example.eps}
+    \caption{Comparación entre la serie simulada (izquierda) y su ACF estimada (derecha) para un proceso MA(2).}
+    \label{fig:ma_model_fit}
+\end{figure}
+
+Como puede observarse, la ACF estimada presenta coeficientes distintos de cero solo en los primeros dos retardos, lo cual sugiere que la serie puede ser adecuadamente modelada como un proceso MA(2). Aunque métodos más rigurosos para determinar el orden del modelo serán abordados más adelante, esta observación empírica sirve como punto de partida razonable.
+
+Desde el punto de vista didáctico, es importante mencionar que la serie fue generada a partir del siguiente modelo MA(2):
+
+\begin{equation}
+H(q^{-1}) = 1 + 1.3\,q^{-1} + 0.4\,q^{-2}
+\end{equation}
+
+Utilizando un algoritmo de mínimos cuadrados no lineales (ver \textcolor{red}{Capítulo 4}), se obtiene el siguiente modelo estimado:
+
+\begin{equation}
+\hat{H}(q^{-1}) = 1 + 1.319\,q^{-1} + 0.4152\,q^{-2}
+\end{equation}
+
+Como puede apreciarse, los coeficientes estimados resultan bastante cercanos a los valores reales utilizados para generar la serie.
+
+\end{examplebox}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Modelos Autorregresivos (AR)}
+
+Ahora dirigimos nuestra atención a una clase de representaciones que buscan modelar procesos estocásticos mediante el concepto de \emph{regresión}. Este término proviene originalmente de las ciencias de la salud, donde se utiliza para describir la influencia de experiencias pasadas sobre el comportamiento presente (por ejemplo, en el caso de un paciente). Anteriormente, ya se han presentado descripciones basadas en regresión en el contexto de ecuaciones en diferencias para sistemas LTI deterministas (ver \textcolor{red}{Capítulo 2}).
+
+La representación autorregresiva (AR) surge cuando el mejor predictor de un proceso puede expresarse como una combinación lineal de sus valores pasados. Matemáticamente, esto se formula como:
+
+\begin{equation}\label{eq:AR_model}
+v[k] = \sum_{j=1}^{P} (-d_j)\, v[k - j] + e[k]
+\end{equation}
+
+o, en términos del operador de retardo \( q^{-1} \), como:
+
+\begin{equation}
+\left(1 + \sum_{j=1}^{P} d_j q^{-j} \right) v[k] = e[k]
+\end{equation}
+
+Aquí, \( e[k] \) representa un proceso de ruido blanco. La función de transferencia del modelo se expresa como:
+
+\begin{equation}
+H_{\text{AR}}(q^{-1}) =  \frac{1}{1 + \sum_{j=1}^{P} d_j q^{-j}}, \qquad H_{\text{AR}}(z^{-1}) = \frac{1}{1 + \sum_{j=1}^{P} d_j z^{-j}}
+\end{equation}
+
+\subsubsection{Condiciones de estacionariedad}
+
+La representación autorregresiva introducida anteriormente no garantiza, por sí sola, que el proceso generado sea estacionario. Como se mencionó en el capítulo \ref{cap:estacio-estab}, la condición de estacionariedad en modelos lineales aleatorios es análoga a la condición de estabilidad en sistemas deterministas LTI.
+
+Con base en esta equivalencia, es posible demostrar que un modelo AR(\(P\)) generará una serie estacionaria si, y solo si, su función de transferencia \( H(z^{-1}) \) es estable \cite{Tangirala2014}. Esto significa que todos los polos de \( H(z^{-1}) \) deben encontrarse estrictamente dentro del círculo unitario en el plano \( z \).
+
+\paragraph{Nota:} Los polos del modelo se determinan como las raíces del denominador de \( H(z^{-1}) \), expresado en función de \( z \). Si en cambio se trabaja con la variable \( z^{-1} \), la condición equivalente requiere que dichas raíces se encuentren fuera del círculo unitario.
+
+\paragraph{Causalidad y estacionariedad:} Aunque es posible construir modelos AR con polos fuera del círculo unitario que aún generen series estacionarias, dichos modelos no son causales. Estas representaciones, aunque válidas desde el punto de vista teórico, tienen poca utilidad práctica, especialmente en tareas de predicción. Por esta razón, en adelante se asumirá que todos los modelos AR considerados son tanto estacionarios como causales.
+
+\subsubsection{Función de autocorrelación de modelos AR}
+
+En la sección anterior se mostró que para un modelo MA(\(M\)) la función de autocorrelación (ACF) se anula para retardos \( l > M \). El objetivo de esta sección es determinar si existe una forma característica similar para los procesos AR.
+
+En la sección \ref{cap:example-ar1} se analizó una ecuación en diferencias de primer orden, que corresponde al caso particular de un proceso AR(1), aunque no fue presentada explícitamente en esa forma. A partir de ese ejemplo, se observó que la ACF presentaba un comportamiento de decaimiento exponencial. Este patrón, aunque ilustrado inicialmente en un contexto simple, es característico de los procesos autorregresivos y se extiende de manera natural a modelos de mayor orden.
+
+Recordemos que un proceso AR(\(P\)) está definido por la ecuación (\ref{eq:AR_model}). Aplicando el procedimiento estándar para calcular la función de autocovarianza (ACVF) teórica, y asumiendo que el proceso tiene media cero, se obtiene:
+
+\begin{align*}
+\sigma_{vv}[l] &= \mathbb{E}(v[k]v[k - l]) \\
+               &= \mathbb{E} \left[ \left( \sum_{j=1}^{P} (-d_j)\, v[k - j] + e[k] \right) v[k - l] \right] \\
+               &= \sum_{j=1}^{P} (-d_j)\, \mathbb{E}(v[k - j] v[k - l]) + \mathbb{E}(e[k]v[k - l]) \\
+               &= \sum_{j=1}^{P} (-d_j)\, \sigma_{vv}[l - j] + \sigma_{ev}[l]
+\end{align*}
+
+
+Reordenando términos, la igualdad anterior puede escribirse como:
+
+\begin{equation}\label{ec:ACVF_AR}
+\sigma_{vv}[l] + \sum_{j=1}^{P} d_j\, \sigma_{vv}[l - j] = \sigma_{ev}[l],
+\end{equation}
+
+donde
+
+\[
+\sigma_{ev}[l] =
+\begin{cases}
+\sigma_e^2, & l = 0,\\
+0, & |l| > 0.
+\end{cases}
+\]
+
+Una observación importante es que la ecuación (\ref{ec:ACVF_AR}) tiene la misma forma estructural que la ecuación del proceso original (\ref{eq:AR_model}), pero ahora con una secuencia determinista como entrada. Como consecuencia, la ACVF satisface la misma ecuación característica que define la dinámica del modelo AR. Dado que la solución de este tipo de ecuaciones en diferencias se expresa como una combinación lineal de términos exponenciales (determinados por las raíces de dicha ecuación característica), se explica por qué la función de autocorrelación de un proceso AR exhibe típicamente un comportamiento de decaimiento exponencial.
+
+\subsubsection{Ecuaciones de Yule-Walker}
+
+Si se examina con atención la ecuación \eqref{ec:ACVF_AR}, se puede ver que para determinar la función de autocovarianza (ACVF) de un proceso AR(\(P\)) basta con conocer los valores de la ACVF en los primeros \( P + 1 \) retardos, es decir, para \( l = 0, 1, \dots, P \). Estos valores iniciales se obtienen resolviendo el siguiente sistema de ecuaciones lineales:
+
+
+\begin{align}
+\sigma_{vv}[0] + \sum_{j=1}^{P} d_j\, \sigma_{vv}[j] &= \sigma_e^2 \label{eq:yule-walker-0} \\
+\sigma_{vv}[l] + \sum_{j=1}^{P} d_j\, \sigma_{vv}[l - j] &= 0, \qquad l = 1, \dots, P \label{eq:yule-walker-l}
+\end{align}
+
+Una vez determinados estos valores, el resto de los coeficientes de autocovarianza para \( l > P \) puede calcularse de forma recursiva a partir de la ecuación \eqref{eq:yule-walker-l}. 
+
+De este modo, la ACVF completa se obtiene resolviendo únicamente un sistema de \( P + 1 \) ecuaciones. Las expresiones anteriores, dadas por las ecuaciones \eqref{eq:yule-walker-0} y \eqref{eq:yule-walker-l}, se conocen como las ecuaciones de Yule-Walker, en honor a sus proponentes.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{examplebox}[Ejemplo: Cálculo de la ACVF de un proceso AR(2)]\label{ACVF_AR2}
+
+Consideremos un proceso autorregresivo de segundo orden (AR(2)) descrito por la ecuación:
+
+\begin{equation}
+v[k] = -d_1 v[k - 1] - d_2 v[k - 2] + e[k]
+\end{equation}
+
+Se desea obtener su función de autocovarianza (ACVF) teórica.
+
+Cuando \( P = 2 \), las ecuaciones Y-W correspondientes son:
+
+\begin{align*}
+\sigma_{vv}[0] + d_1\, \sigma_{vv}[1] + d_2\, \sigma_{vv}[2] &= \sigma_e^2 \\
+\sigma_{vv}[1] + d_1\, \sigma_{vv}[0] + d_2\, \sigma_{vv}[1] &= 0 \\
+\sigma_{vv}[2] + d_1\, \sigma_{vv}[1] + d_2\, \sigma_{vv}[0] &= 0
+\end{align*}
+
+Estas ecuaciones se pueden expresar en forma matricial como:
+
+\[
+\begin{bmatrix}
+1 & d_1 & d_2 \\
+d_1 & 1 + d_2 & 0 \\
+d_2 & d_1 & 1
+\end{bmatrix}
+\begin{bmatrix}
+\sigma_{vv}[0] \\
+\sigma_{vv}[1] \\
+\sigma_{vv}[2]
+\end{bmatrix}
+=
+\begin{bmatrix}
+\sigma_e^2 \\
+0 \\
+0
+\end{bmatrix}
+\]
+
+Resolviendo este sistema se obtiene:
+
+\begin{align*}
+\sigma_{vv}[0] &= \frac{\sigma_e^2 \left(d_2 + 1\right)}{d_1^2 d_2 - d_1^2 - d_2^3 - d_2^2 + d_2 + 1} \\
+\sigma_{vv}[1] &= -\frac{d_1}{1 + d_2}\sigma_{vv}[0] \\
+\sigma_{vv}[2] &= \left(-d_2+\frac{d_1^2}{1 + d_2}\right) \sigma_{vv}[0]
+\end{align*}
+
+Para retardos \( l > 2 \), la ACVF puede calcularse recursivamente utilizando la relación:
+
+\begin{equation}
+\sigma[l] = d_1\, \sigma[l - 1] + d_2\, \sigma[l - 2]
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\textwidth]{images/ACF_AR2.eps}
+\caption{ACF estimada de un proceso AR(2) con \( d_1 = -1.2 \), \( d_2 = 0.35 \).}
+\label{fig:acf-ar2}
+\end{figure}
+
+La Figura~\ref{fig:acf-ar2} presenta la comparación entre la ACF teórica y la estimada de un proceso AR(2) con parámetros \( d_1 = -1.2 \) y \( d_2 = 0.35 \). Se aprecia que ambas coinciden de forma cercana, validando la solución obtenida mediante las ecuaciones de Yule–Walker. Asimismo, se observa el decaimiento progresivo de la autocorrelación, patrón característico de los procesos autorregresivos estacionarios.
+
+\end{examplebox}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Las ecuaciones Y-W para un proceso AR(\(P\)) pueden escribirse de forma matricial como:
+
+\begin{equation}
+\begin{bmatrix}
+1      & d_1    & \cdots & d_{P-1} & d_P \\
+d_1    & 1+d_2  & \cdots & d_P     & 0   \\
+\vdots & \vdots & \ddots & \vdots  & \vdots \\
+d_{P-1} & d_P   & \cdots & 1+d_2   & 0   \\
+d_P    & d_{P-1} & \cdots & d_1    & 1
+\end{bmatrix}
+\begin{bmatrix}
+\sigma_{vv}[0]   \\
+\sigma_{vv}[1]   \\
+\vdots      \\
+\sigma_{vv}[P-1] \\
+\sigma_{vv}[P]
+\end{bmatrix}
+=
+\begin{bmatrix}
+\sigma_e^2 \\
+0          \\
+\vdots     \\
+0          \\
+0
+\end{bmatrix}
+\label{eq:yule-walker-matrix}
+\end{equation}
+
+
+Estas ecuaciones son útiles para:
+
+\begin{enumerate}
+    \item Calcular la ACF teórica a partir de un modelo AR dado.
+    \item Estimar los parámetros del modelo AR (y la varianza \( \sigma_e^2 \)) cuando se conoce la ACF.
+\end{enumerate}
+
+De los dos usos mencionados, el segundo es particularmente relevante. Ademas, el primer uso se demostró en el ejemplo anterior.
+
+El segundo punto puede realizarse tratando los parámetros como incógnitas y reescribiendo la ecuación \ref{eq:yule-walker-l}, de la siguiente manera:
+
+\[
+\underbrace{
+\begin{bmatrix}
+\sigma[0] & \sigma[1] & \cdots & \sigma[P-1] \\
+\sigma[1] & \sigma[0] & \cdots & \sigma[P-2] \\
+\vdots & \vdots & \ddots & \vdots \\
+\sigma[P-1] & \sigma[P-2] & \cdots & \sigma[0]
+\end{bmatrix}}_{\Sigma_P}
+\underbrace{
+\begin{bmatrix}
+d_1 \\
+d_2 \\
+\vdots \\
+d_P
+\end{bmatrix}}_{\theta_P}
+=
+-
+\underbrace{
+\begin{bmatrix}
+\sigma[1] \\
+\sigma[2] \\
+\vdots \\
+\sigma[P]
+\end{bmatrix}}_{\sigma_P}
+\]
+
+La solución a las ecuaciones de Yule-Walker se obtiene entonces como
+
+\begin{equation}\label{eq:Y-W_Sol}
+    \theta_P = - \Sigma_P^{-1} \, \sigma_P    
+\end{equation}
+
+
+La ecuación \ref{eq:Y-W_Sol} proporciona un buen método para estimar los parámetros de un modelo AR(\(P\)) para una serie dada. En la práctica, los ACVF teóricos se reemplazan por sus estimaciones correspondientes. Este método de estimación de parámetros pertenece al llamado método de momentos. Este tema se discute con mayor detalle en el \textcolor{red}{Capítulo 5}.
+
+
+Más importante aún, las ecuaciones de Yule-Walker proporcionan la base para la interpretación de la función de autocorrelación parcial (PACF), herramienta que permite identificar el orden de un proceso AR. Este tema se aborda a continuación.
+
+\subsubsection{Determinación del orden y el papel de la PACF}
+
+Una cuestión fundamental al trabajar con modelos autorregresivos es cómo determinar un valor apropiado para el orden \( P \). Este problema remite a la necesidad de encontrar una forma característica de los procesos AR, análoga a la que proporciona la ACF para procesos MA, donde la autocorrelación se anula para retardos \( l > M \).
+
+Existen dos enfoques conceptuales para abordar esta cuestión:
+
+\begin{enumerate}
+    \item Ajustar modelos AR de orden creciente hasta identificar el orden verdadero.
+    \item Eliminar los efectos de propagación en la correlación para revelar la dependencia directa.
+\end{enumerate}
+
+Ambos métodos están íntimamente relacionados con el uso de la función de autocorrelación parcial (PACF). Como se mencionó en la Sección \ref{cap:example-ar1}, la PACF permite detectar relaciones directas entre las muestras, ``atravesando" las correlaciones indirectas generadas por la estructura autorregresiva.
+
+Un resultado clave (véase \cite{Tangirala2014}) establece que la PACF de un proceso AR(\( P \)) se anula para todos los retardos \( l > P \). Es decir,
+\[
+\phi_{vv}[l] = 0 \quad \forall \, l > P.
+\]
+Esta propiedad convierte a la PACF en una herramienta fundamental para la identificación del orden en modelos AR: al observar el retardo a partir del cual la PACF se vuelve nula, puede determinarse el orden verdadero del proceso.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{examplebox}[Ejemplo: Ajuste de un modelo AR a una serie simulada]
+
+Consideremos una serie de \( N = 2000 \) muestras generadas a partir de un proceso AR(2). 
+El objetivo es identificar un modelo autorregresivo adecuado a partir de los datos observados.
+
+En la Figura~\ref{fig:acf_pacf_ejemplo} se muestran la ACF y la PACF de la serie simulada. 
+La ACF exhibe un decaimiento exponencial, característico de procesos AR, mientras que la PACF se anula después del segundo retardo, lo cual sugiere que el modelo apropiado es un AR(2).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/PACF_AR2.eps}
+    \caption{ACF y PACF de la serie simulada.}
+    \label{fig:acf_pacf_ejemplo}
+\end{figure}
+
+Estimando un modelo AR(2) mediante mínimos cuadrados se obtiene:
+\[
+\hat{H}(z^{-1}) = \frac{1}{1 - 1.218\,z^{-1} + 0.3675\,z^{-2}}
+\]
+
+Por otro lado, el modelo verdadero utilizado para la simulación fue:
+\[
+H(z^{-1}) = \frac{1}{1 + 1.2\, z^{-1} + 0.35\, z^{-2}}.
+\]
+
+Se puede apreciar que coeficientes estimados son bastante cercanos a los valores reales empleados en la generación de la serie.
+
+\end{examplebox}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Equivalencia entre Representaciones AR y MA}
+
+Un punto fundamental es que las representaciones \textit{AR estacionarias} y \textit{MA invertibles} son equivalentes. 
+Esto significa que un proceso que puede representarse mediante un modelo autorregresivo estacionario 
+también admite una representación como un modelo de media móvil invertible, y viceversa. 
+A continuación, se presenta un ejemplo ilustrativo.
+
+\begin{examplebox}[Ejemplo: Representación AR y MA de un mismo proceso]
+
+La Figura~\ref{fig:acf_pacf_ejemplo} muestra la función de autocorrelación (ACF) y la función de autocorrelación parcial (PACF) de una serie desconocida. A partir de estas gráficas pueden hacerse dos observaciones que sugieren representaciones alternativas para el mismo proceso:
+
+\begin{itemize}
+    \item La ACF se anula aproximadamente después del retardo $l=9$, lo que sugiere un modelo MA(9).
+    \item La PACF muestra un corte alrededor del retardo $l=3$, lo cual sugiere un modelo AR(3)..
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/ARandMA.eps}
+    \caption{ACF y PACF de un proceso desconocido.}
+    \label{fig:acf_pacf_ejemplo}
+\end{figure}
+
+Estimando ambos modelos, se obtuvo:
+
+\[
+\begin{aligned}
+\text{MA(9):}\quad 
+& c_{1} = 1.051 \;(\pm 0.0224)  &\quad 
+  c_{2} = 0.7327 \;(\pm 0.0326) &\quad 
+  c_{3} = 0.4618 \;(\pm 0.0365) \\ 
+& c_{4} = 0.3212 \;(\pm 0.0379) &\quad
+ c_{5} = 0.2172 \;(\pm 0.0382) &\quad 
+  c_{6} = 0.1174 \;(\pm 0.0378) \\ 
+ & c_{7} = 0.0439 \;(\pm 0.0365) &\quad  
+  c_{8} = 0.0151 \;(\pm 0.0326) &\quad
+ c_{9} = 0.00176 \;(\pm 0.0225) &&
+\end{aligned}
+\]
+
+\[
+\begin{aligned}
+\text{AR(3):}\quad 
+& d_{1} = -1.051 \;(\pm 0.0223) &\quad
+  d_{2} = 0.3732 \;(\pm 0.0313) &\quad
+  d_{3} = -0.08897 \;(\pm 0.0223)
+\end{aligned}
+\]
+
+
+Varios de los parámetros del modelo MA(9) presentan errores estándar grandes, lo que se puede deber a que el modelo está sobreparametrizado. Se estimó entonces un modelo reducido MA(4), cuyos parámetros son:
+
+\[
+\begin{aligned}
+\text{MA(4):}\quad 
+& c_{1} = 1.046 \;(\pm 0.0222) &\quad
+  c_{2} = 0.6958 \;(\pm 0.0312) &\quad
+  c_{3} = 0.3611 \;(\pm 0.0312) \\
+&  c_{4} = 0.1416 \;(\pm 0.0222) &&
+\end{aligned}
+\]
+
+Entonces, tanto un modelo AR(3) como un MA(4) son representaciones adecuadas del mismo proceso. 
+
+\end{examplebox}
+
+Los resultados del ejemplo anterior no son sorprendentes, ya que, en general, todo modelo AR estacionario puede representarse como un modelo MA invertible de orden infinito, y viceversa: cualquier modelo MA invertible admite una representación AR estacionaria (causal) también de orden infinito \cite{Tangirala2014}. Esta equivalencia es análoga a la relación existente entre las formulaciones mediante ecuaciones en diferencias y las representaciones basadas en convolución. La demostración de este resultado se deja como ejercicio para el lector.
+
+\begin{examplebox}[Ejemplo: Representación AR de un proceso MA]
+
+Consideremos el proceso
+\[
+v[k] = e[k] + 0.6e[k-1],
+\]
+donde $e[k]$ es ruido blanco. El objetivo es obtener una representación AR equivalente.
+
+Una forma de lograrlo es expresar recursivamente $e[k]$ en términos de $v[k]$, de la siguiente manera:
+
+\begin{align*}
+e[k] &= v[k] - 0.6\,e[k-1] \\
+     &= v[k] - 0.6\big(v[k-1] - 0.6\,e[k-2]\big) \\
+     &= v[k] - 0.6\,v[k-1] + 0.36\,v[k-2] - 0.216\,e[k-3] + \cdots \\
+     &= v[k] + \sum_{j=1}^{\infty} (-0.6)^j v[k-j]
+\end{align*}
+
+
+De este modo, el proceso MA finito admite una representación AR de orden infinito. Esta representación es estacionaria, ya que la serie converge gracias a que el proceso MA es invertible:
+
+\[
+v[k] = -\sum_{j=1}^{\infty} (-0.6)^j v[k-j] + e[k].
+\]
+
+\end{examplebox}
+
+Una pregunta importante que surge en este contexto es: ¿cuál modelo es más adecuado? No existe una respuesta definitiva a esta cuestión, ya que la elección depende de varios factores, entre los cuales se destacan: (i) el propósito del modelo, (ii) la facilidad de estimación y (iii) la complejidad del modelo (por ejemplo, el número de parámetros).
+
+Cabe destacar que los modelos AR presentan una ventaja importante frente a los modelos MA en lo que respecta al proceso de estimación. Mientras que los modelos AR conducen a predictores lineales en los parámetros (lo que permite utilizar estimadores lineales óptimos, como mínimos cuadrados), los modelos MA dan lugar a predictores no lineales en los parámetros, lo cual impide aplicar métodos lineales de estimación. Esta diferencia es crucial, ya que los estimadores lineales suelen proporcionar soluciones únicas y son computacionalmente eficientes, mientras que los métodos no lineales dependen de algoritmos de optimización que, en muchos casos, solo garantizan soluciones óptimas locales.
+
+A pesar de estas observaciones, es posible construir modelos aún más compactos, en términos del número de parámetros, combinando componentes AR y MA. Esto da lugar a una clase más general de modelos, conocidos como modelos ARMA, que permiten una mayor flexibilidad y eficiencia en la representación de procesos estocásticos.
+
+\subsection{Modelos Autorregresivos de Media Móvil (ARMA)}
+
+Ningún proceso estacionario puede esperarse que sea puramente de tipo AR o MA. Una representación más general, que combina efectos de ambos tipos, es el modelo autorregresivo de media móvil, o modelo ARMA($P$, $M$), definido como:
+
+\begin{equation}
+H(q^{-1}) = \frac{C(q^{-1})}{D(q^{-1})} = \frac{1 + \sum_{i=1}^{M} c_i q^{-i}}{1 + \sum_{j=1}^{P} d_j q^{-j}},
+\end{equation}
+
+La representación ARMA es análoga a la ecuación en diferencias de un sistema determinista LTI. Por lo tanto, los modelos ARMA combinan las representaciones AR y MA dentro del marco general de los sistemas LTI, como se ilustra en la Figura~\ref{fig:H_ARMA}.
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.3\linewidth]{images/ARMAH.png}
+    \caption{Representación LTI de un modelo ARMA}
+    \label{fig:H_ARMA}
+\end{figure}
+
+Es importante notar que la señal de ruido blanco $e[k]$ cumple un doble rol: actúa tanto como el componente no predecible de $v[k]$ como una entrada ficticia que genera dicha señal. Solo los modelos ARMA que son invertibles y \estacionarios son representaciones válidas de procesos causales y estacionarios. Además, estos procesos pueden representarse de manera equivalente como un modelo AR (de orden infinito) o como un modelo MA (también de orden infinito). Sin embargo, estas representaciones no son prácticas para fines de identificación ni de implementación.
+
+Cabe destacar que ni la función de autocorrelación (ACF) ni la función de autocorrelación parcial (PACF) permiten, por sí solas, identificar de forma precisa los órdenes $P$ y $M$ del modelo ARMA. Por esta razón, los órdenes se determinan habitualmente mediante procedimientos iterativos y con base en criterios de información teóricos.
+
+Para completar la caracterización del modelo ARMA, discutimos brevemente el procedimiento para obtener su función de autocorrelación teórica (ACF). Existen diversos métodos; uno de los más utilizados consiste en:
+
+\begin{itemize}
+    \item Plantear la ecuación en diferencias en términos de los coeficientes de la función de autocovarianza (ACVF).
+    \item Resolver el sistema de ecuaciones para los retardos $l = 0, \ldots, K - 1$, donde $K = \max(P + 1, M + 1)$.
+    \item Calcular los valores de la ACVF para $l > K$ de forma recursiva, como en el caso de un proceso AR.
+\end{itemize}
+
+Independientemente del método empleado, es importante tener en cuenta que la influencia del componente MA sobre la ACVF se manifiesta únicamente hasta el retardo $l = M$; a partir de ese punto, predominan los efectos del componente AR.
+
+
+Por otro lado, la PACF de un proceso ARMA presenta un comportamiento complejo y, en general, es de interés principalmente académico. Por esta razón, omitimos su análisis aquí. El lector interesado puede consultar textos especializados, como \textcolor{red}{\textit{Box, Jenkins y Reinsel (2008)}}.
+
+Un ejemplo numérico sobre la estimación de modelos ARMA se presenta en \textcolor{red}{\S19.4}.
+
+Finalmente, este capítulo concluye con la introducción de una clase más general de modelos para procesos no estacionarios, conocidos como modelos ARIMA (autorregresivos integrados de media móvil), los cuales serán abordados en la siguiente sección.
+
+\subsection{Modelos Autorregresivos Integrados de Media Móvil (ARIMA)}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

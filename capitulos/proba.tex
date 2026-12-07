@@ -1,0 +1,652 @@
+\chapter{Fundamentos de Probabilidad y Variables Aleatorias}
+
+En los capítulos anteriores, el enfoque principal consistió en desarrollar modelos capaces de explicar la parte determinística de un proceso. Sin embargo, un modelo desarrollado para la identificación de sistemas idealmente debe capturar tanto la dinámica determinística como el comportamiento estocástico. 
+
+En esta sección, asumiremos temporalmente que las entradas exógenas (determinísticas) están apagadas o se mantienen constantes. El objetivo de esta suposición es enfocar nuestro análisis exclusivamente en los efectos estocásticos. Más adelante, al abordar el problema completo de identificación de sistemas, superpondremos los modelos determinísticos y estocásticos bajo el principio de aditividad.
+
+La incertidumbre es una de las verdades ineludibles en el análisis de procesos. En el modelado basado en datos, las fuentes de incertidumbre provienen principalmente de tres factores:
+
+\begin{itemize}
+    \item[i.] Un entendimiento insuficiente o incompleto del proceso (errores de modelado).
+    \item[ii.] Errores de medición
+    \item[iii.] El efecto de variables o causas no medidas.
+\end{itemize}
+
+Independientemente de su origen, todas las fuentes de incertidumbre conducen a una misma repercusión fundamental: resulta imposible predecir el proceso con absoluta precisión. Es aquí donde surge el concepto de \textit{proceso aleatorio}.
+
+Para complementar esta idea, resulta útil definir su contraparte ideal: un proceso perfectamente predecible, conocido como \textit{proceso determinístico}, el cual genera una señal determinística. En la práctica, los procesos estrictamente determinísticos rara vez se encuentran. No obstante, esta concepción teórica es invaluable para manejar situaciones donde la respuesta medida es una mezcla de causas conocidas y desconocidas.
+
+El objetivo de la teoría de la probabilidad y del modelado de procesos aleatorios es, esencialmente, explotar la predictibilidad de un proceso aleatorio en la mayor medida posible.
+
+\section{Variables Aleatorias}
+
+La característica principal de un fenómeno probabilístico es que no se puede predecir un resultado específico debido a que el proceso subyacente no se comprende por completo. Por lo tanto, tratamos a la variable asociada como aleatoria, lo que significa que existen múltiples resultados posibles de los cuales la variable asume un único valor tras la observación. Al conjunto de todos los resultados posibles de un experimento se le conoce como \textit{espacio muestral}. A partir de esta noción se introduce el concepto de variable aleatoria.
+
+
+\begin{definition}
+Una variable aleatoria $X$ es un mapeo desde el espacio muestral $S$ hacia la recta real, es decir,
+
+\begin{equation}
+X : S \rightarrow \mathbb{R}
+\end{equation}
+
+tal que a cada elemento $s \in S$ le corresponde un único número real $x = X(s)$.
+\end{definition}
+
+Cabe aclarar que la función $X$ no indica qué tan probable es un evento, únicamente le asigna una etiqueta numérica para poder operar matemáticamente con él. Además, si el experimento ya arroja un valor numérico por su propia naturaleza física (como medir un voltaje), este mapeo es directo y trivial; esencialmente, la variable aleatoria actúa como una función identidad, donde $X(s) = s$.
+
+Convencionalmente, una variable aleatoria se denota con una letra mayúscula (por ejemplo, $X$ o $V$), mientras que el valor específico que asume tras una realización se denota con una letra minúscula ($x$ o $v$).
+
+El conjunto de valores que puede tomar la variable aleatoria puede ser continuo (por ejemplo, la fluctuación de temperatura en un reactor o los errores de lectura de un sensor) o discreto (por ejemplo, el valor obtenido al lanzar un dado). De acuerdo con esto, se obtiene una variable aleatoria continua o discreta, respectivamente. Es importante notar que cuando el número de resultados posibles se reduce a uno, la variable deja de ser aleatoria y se convierte en determinística. 
+
+\begin{examplebox}[Mapeo de una variable aleatoria] \label{ex:random_var_mapping}
+    
+Considere un evento deportivo en el que surgen tres posibilidades para un jugador: victoria, derrota o empate. 
+
+Para poder utilizar la teoría de la probabilidad, estos resultados descriptivos deben ser mapeados a números. Aunque existen múltiples elecciones válidas, una convención popular es definir la variable aleatoria $X$ de tal forma que asigne el valor $1$ para la victoria, $-1$ para la derrota y $0$ para el empate.
+
+Mediante este proceso, el espacio muestral original $S = \{\text{victoria}, \text{derrota}, \text{empate}\}$ se transforma en el conjunto $X(S) = \{1, -1, 0\}$.
+
+\end{examplebox}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Teoría de Probabilidad}
+
+La teoría de probabilidad proporciona una formalización matemática para describir y cuantificar la incertidumbre. Para ilustrar las ideas fundamentales, consideremos los siguientes ejemplos.
+
+\begin{examplebox}[Lanzamiento de un dado] \label{ex:roll_die}
+    
+Este es el ejemplo clásico de predicción en un fenómeno probabilístico. La variable aleatoria es el valor numérico de la cara obtenida en un solo lanzamiento. 
+
+Desarrollar un modelo determinístico exacto, que tenga en cuenta la geometría del dado, las propiedades de la superficie, y la velocidad y ángulo con los que se lanza, resulta prácticamente inconcebible. En su lugar, enumeramos las seis posibilidades del espacio muestral y postulamos que todos los resultados son igualmente probables (asumiendo que el dado no tiene imperfecciones geométricas):
+
+\begin{equation*}
+x \in \{1, 2, 3, 4, 5, 6\}
+\end{equation*}
+
+\begin{equation*}
+\text{Pr}(X = x_i) = \frac{1}{6}, \quad \forall i \in \{1, \dots, 6\}
+\end{equation*}
+
+\end{examplebox}
+
+\begin{examplebox}[Medición de nivel en un tanque] \label{ex:level_measurement}
+    
+Considere el caso de medir el nivel de un fluido en un tanque cerrado. Despreciando cualquier pérdida por evaporación entre dos lecturas, el sensor idealmente debería registrar un valor constante. Sin embargo, en la realidad, la medición fluctúa debido a las características del propio sensor. 
+
+Dado que el ruido del sensor no es predecible de manera exacta, la medición del nivel en cada instante de tiempo se trata como una variable aleatoria. A diferencia del ejemplo anterior, aquí nos enfrentamos a una variable aleatoria \textit{continua}. La lectura observada en cualquier instante es solo una entre un sinfín de posibles mediciones que podrían haberse obtenido. Teóricamente, el conjunto de valores posibles es infinito. Este escenario es representativo de toda la aleatoriedad inherente a los sistemas de medición.
+
+\end{examplebox}
+
+\textit{La especificación completa de los resultados posibles y sus probabilidades asociadas caracteriza totalmente a una variable aleatoria}. Para lograr este propósito, se introduce el concepto de función de distribución de probabilidad.
+
+\subsection{Funciones de Distribución de Probabilidad}
+
+La función de distribución de probabilidad $F_X(x)$ de cualquier variable aleatoria $X$ nos indica la probabilidad de que $X$ tome un valor menor o igual a un valor específico $x$. Por esta razón, se le conoce de manera más apropiada como la \textit{función de distribución acumulada} (CDF, por sus siglas en inglés, \textit{Cumulative Distribution Function}).
+
+\begin{equation} \label{eq:cdf_def}
+F_X(x) = \text{Pr}(X \leq x)
+\end{equation}
+
+La CDF puede interpretarse como una función que acumula ``masa de probabilidad'' a medida que avanzamos a lo largo de la recta real. Las funciones de distribución se conocen teóricamente a partir de un conocimiento profundo de la física del proceso o se determinan de manera empírica a través de experimentos. 
+
+La determinación experimental de una CDF implica operar el proceso bajo las mismas condiciones controladas durante cientos de ensayos y registrar el resultado en cada uno de ellos. Con estos datos experimentales, las probabilidades se estiman empíricamente mediante:
+
+\begin{equation}
+\text{Pr}(\text{Resultado}) = \frac{\text{Número de ensayos con el resultado favorable}}{\text{Número total de ensayos}}
+\end{equation}
+
+Esta es la definición \textit{frecuentista} de la probabilidad, la suposición inherente en este enfoque empírico es que los ensayos realizados han cubierto todo el espacio de resultados sin introducir ningún prejuicio o error sistemático hacia ciertos resultados particulares.
+
+\paragraph{Propiedades de la CDF}
+
+Para que cualquier función califique matemáticamente como una función de distribución de probabilidad, debe satisfacer obligatoriamente las siguientes propiedades:
+
+\begin{itemize}
+    \item[i.] Estar acotada entre 0 y 1: 
+    \begin{equation*}
+        0 \leq F_X(x) \leq 1, \quad \forall x
+    \end{equation*}
+    \item[ii.] Sus límites en los extremos reflejan la certeza:
+    \begin{equation*}
+        \lim_{x \to -\infty} F_X(x) = 0 \quad \text{y} \quad \lim_{x \to \infty} F_X(x) = 1
+    \end{equation*}
+    \item[iii.] Es una función monótona no decreciente. Es decir, para cualquier $h \geq 0$ y todo $x$:
+    \begin{equation*}
+        F_X(x + h) \geq F_X(x)
+    \end{equation*}
+    Esta propiedad garantiza que las probabilidades nunca sean negativas.
+    \item[iv.] Es continua por la derecha para todo $x$:
+    \begin{equation*}
+        \lim_{h \to 0^+} F_X(x + h) = F_X(x)
+    \end{equation*}
+    Lo que significa que la función puede presentar ``saltos'' en ciertos puntos.
+\end{itemize}
+
+\paragraph{Distribuciones Continuas vs. Discretas}
+
+Dependiendo de la naturaleza de la variable aleatoria, la forma de la CDF varía sustancialmente:
+
+\begin{itemize}
+    \item \textbf{Variables continuas:} La CDF $F_X(x)$ es una función continua y, en general, diferenciable para casi todo $x$ (como en el caso de la distribución Gaussiana). Para este tipo de distribuciones, existe una función de \textit{densidad}.
+    \item \textbf{Variables discretas:} La CDF $F_X(x)$ tiene forma de escalera, presentando saltos abruptos en valores específicos y permaneciendo constante entre ellos. La probabilidad de que la variable tome un valor entre dos puntos de salto es estrictamente cero. Para este caso \textit{no} existe una función de densidad, sino una función de \textit{masa} de probabilidad que define directamente $\text{Pr}(X = x)$.
+\end{itemize}
+
+En la Figura \ref{fig:dist_comparacion} se ilustra visualmente este contraste. Se observa cómo las variables continuas presentan funciones de densidad suaves y CDFs continuas, mientras que las variables discretas se caracterizan por sus funciones de masa discretas (PMF) y sus respectivas CDFs escalonadas.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{images/distribuciones_probabilidad.eps} % Ajusta el nombre de tu archivo
+    \caption{Comparación entre distribuciones de probabilidad continuas y discretas. Fila superior: Funciones de Densidad de Probabilidad (PDF) y Funciones de Masa (PMF). Fila inferior: Funciones de Distribución Acumulada (CDF).}
+    \label{fig:dist_comparacion}
+\end{figure}
+
+En el resto de este texto, nos enfocaremos casi exclusivamente en variables con distribuciones \textbf{continuas}, ya que la gran mayoría de las variables físicas de interés (voltajes, presiones, temperaturas) son de naturaleza continua. Dado que estas distribuciones poseen funciones de densidad, resulta mucho más conveniente trabajar con ellas.
+
+\subsection{Función de Densidad de Probabilidad (PDF)}
+
+La función de densidad de probabilidad (PDF, por sus siglas en inglés, \textit{Probability Density Function}), denotada como $f_X(x)$, se define como la derivada de la función de distribución acumulada respecto a $x$:
+
+\begin{equation} \label{eq:pdf_derivative}
+f_X(x) = \frac{dF_X(x)}{dx}
+\end{equation}
+
+Alternativamente, se define como la función tal que el área bajo su curva en un intervalo dado proporciona la probabilidad de que la variable aleatoria $X$ tome un valor dentro de dicho intervalo:
+
+\begin{equation} \label{eq:pdf_integral}
+\text{Pr}(a \leq X \leq b) = \int_{a}^{b} f_X(x) \, dx
+\end{equation}
+
+Combinando \eqref{eq:pdf_derivative} y \eqref{eq:pdf_integral}, observamos la relación directa con la CDF:
+\begin{equation*}
+\text{Pr}(a \leq X \leq b) = F_X(b) - F_X(a)
+\end{equation*}
+
+De esta definición se desprende que el área total bajo la curva de densidad, integrada sobre todo el espacio muestral, debe ser igual a la unidad (la probabilidad de que ocurra cualquier resultado posible es 1):
+\begin{equation*}
+\int_{-\infty}^{\infty} f_X(x) \, dx = 1
+\end{equation*}
+
+\textbf{Nota fundamental:} La función de densidad $f_X(x)$ no representa la probabilidad de que $X = x$. De hecho, para cualquier variable aleatoria continua, la probabilidad de que tome un valor exacto y puntual es siempre cero ($\int_{x}^{x} f_X(v) dv = 0$). La PDF representa una \textit{densidad} (probabilidad por unidad de longitud), análoga al concepto de densidad de masa en mecánica.
+
+\subsubsection{Densidad Gaussiana}
+
+Una de las funciones de distribución más utilizadas y de mayor relevancia es la distribución Gaussiana o Normal. Su función de densidad de probabilidad está dada por:
+
+\begin{equation} \label{eq:gaussian_pdf}
+f_X(x) = \frac{1}{\sigma \sqrt{2\pi}} \exp \left( -\frac{(x - \mu)^2}{2\sigma^2} \right)
+\end{equation}
+
+La PDF Gaussiana tiene la característica forma de campana y está completamente caracterizada por dos parámetros:
+
+\begin{itemize}
+    \item La \textbf{media} ($\mu$), que determina el centro de la campana.
+    \item La \textbf{desviación estándar} ($\sigma$), que controla la dispersión o el ancho de la campana.
+\end{itemize}
+
+Aproximadamente el 68.3\% de los resultados están contenidos en el intervalo  $[\mu - \sigma, \mu + \sigma]$; el 95.4\% en el intervalo $[\mu - 2\sigma, \mu + 2\sigma]$; y el 99.7\% en el intervalo $[\mu - 3\sigma, \mu + 3\sigma]$.
+
+Esta distribución es excepcionalmente versátil y adecuada para modelar variables aleatorias continuas que resultan de la suma de un gran número de efectos pequeños, aditivos e independientes. Los errores de medición, por ejemplo, casi siempre se asumen (con gran éxito empírico) como variables con distribución Gaussiana.
+
+\paragraph{Aspectos Prácticos en Identificación de Sistemas}
+
+En la práctica, conocer la forma analítica exacta de la PDF subyacente de un proceso a priori es una tarea sumamente difícil, si no imposible. Incluso si se asume una forma conocida (como la Gaussiana), determinar los valores exactos de sus parámetros ($\mu$ y $\sigma$) basándose únicamente en principios fisicos rara vez es factible.
+
+La determinación empírica de una PDF completa, especialmente en casos multivariables donde intervienen distribuciones conjuntas, es un desafío estadístico mayor. 
+
+Afortunadamente, en el ámbito de los procesos aleatorios \textit{lineales}, no es estrictamente necesario conocer la PDF completa. En su lugar, es suficiente con conocer (o estimar) sus dos principales momentos estadísticos:
+\begin{enumerate}
+    \item La \textbf{media}, que proporciona una medida del centro de los resultados posibles.
+    \item La \textbf{covarianza}, que mide la relación lineal entre los resultados de un par de variables aleatorias.
+\end{enumerate}
+
+Las expresiones para estimar parámetros de modelos, evaluar los errores en esas estimaciones y calcular los límites de confianza de las predicciones en el caso lineal dependen exclusivamente de estas propiedades estadísticas de primer y segundo orden. Cabe advertir, sin embargo, que cualquier intento de incursionar en el modelado dentro del ámbito no lineal requerirá ineludiblemente el análisis de propiedades estadísticas de orden superior.
+
+La suficiencia de conocer únicamente la media y la varianza (o covarianza) para lidiar con procesos aleatorios lineales está fuertemente vinculada a la suposición empírica de que los efectos aleatorios en los datos, como el ruido de medición, siguen una distribución Gaussiana. Esto se debe a la elegante propiedad matemática de esta distribución: una descripción absoluta y completa de la incertidumbre para una variable aleatoria Gaussiana se obtiene exclusivamente a través de su media y su varianza.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Propiedades Estadísticas de las Variables Aleatorias}
+
+Comenzaremos nuestro estudio analizando las propiedades de una única variable aleatoria, para luego extender gradualmente estos conceptos al caso multivariable (bivariado).
+
+\subsection{Media}
+La primera propiedad de interés es la media o promedio, denotada convencionalmente por $\mu_X$. Teóricamente, se define como el promedio ponderado de todos los resultados posibles en el espacio muestral. Para facilitar el cálculo de estos promedios, es conveniente introducir un operador fundamental en la probabilidad: la \textbf{esperanza matemática o valor esperado}, denotado por $\mathbb{E}[\cdot]$. De este modo, la media se define formalmente como el valor esperado de la variable aleatoria $X$:
+
+\begin{equation} \label{eq:mean_def}
+\mu_X = \mathbb{E}[X] = \int_{-\infty}^{\infty} x f_X(x) dx
+\end{equation}
+
+Es evidente a partir de la Ecuación \eqref{eq:mean_def} que cada valor posible de $x$ se pondera por su densidad de probabilidad $f_X(x)$. En el caso de una variable aleatoria discreta, la integral se reemplaza por una sumatoria sobre todos los posibles resultados, y $f_X(x)dx$ se sustituye por la masa de probabilidad $\text{Pr}(X = x_i)$:
+
+
+\begin{equation}
+\mu_X = \mathbb{E}[X] = \sum_{i} x_i \text{Pr}(X = x_i)
+\end{equation}
+
+\paragraph{Propiedades fundamentales de la media y el valor esperado:}
+\begin{itemize}
+\item[i.] El valor esperado es un \textbf{operador lineal}. Por lo tanto, para constantes $\alpha_i$ y variables aleatorias $X_i$:
+
+\begin{equation*}
+\mathbb{E} \left[ \sum_{i=1}^{M} \alpha_i X_i \right] = \sum_{i=1}^{M} \alpha_i \mathbb{E}[X_i]\end{equation*}
+
+\item[ii.] El valor esperado de una función determinística $g(\cdot)$ evaluada sobre una variable aleatoria $X$ es simplemente el promedio de la función ponderado por la PDF de $X$:
+
+\begin{equation*}
+\mathbb{E}[g(X)] = \int_{-\infty}^{\infty} g(x) f_X(x) dx
+\end{equation*}
+
+\item[iii.] En general, el valor esperado no conmuta con funciones ni con la multiplicación de variables aleatorias dependientes. Es decir, 
+\[
+\mathbb{E}[g(X)] \neq g(\mathbb{E}[X]), \qquad 
+\mathbb{E}[XY] \neq \mathbb{E}[X]\mathbb{E}[Y]
+\]
+
+\end{itemize}
+
+\begin{examplebox}[Potencia promedio en una resistencia] \label{ex:mean_power}
+La fluctuación de corriente $i$ en un cable con resistencia constante $R$ tiene características aleatorias y sigue una distribución uniforme en el intervalo $[a, b]$ en un instante dado. Determine la potencia promedio disipada por el cable.
+
+\textbf{Solución:} La potencia disipada es $P = i^2 R$. Sabiendo que $f_I(i) = \frac{1}{b-a}$, calculamos la esperanza matemática:
+\begin{align*}
+\mathbb{E}[P] = \mathbb{E}[i^2 R] &= R \int_{a}^{b} i^2 \frac{1}{b-a} di \\
+&= \frac{R}{b-a} \left[ \frac{i^3}{3} \right]_{a}^{b} \\
+&= \frac{R}{3(b-a)} (b^3 - a^3) \\ 
+&= \frac{R}{3}(b^2+ab+a^2)
+\end{align*}
+\end{examplebox}
+
+\begin{examplebox}[Ejemplo: Media de una sinusoide en un instante dado] \label{ex:mean_sinusoid}
+Determine el valor esperado de la variable aleatoria $y[k] = \sin(\omega k + \phi)$, donde $\phi$ es una fase aleatoria distribuida uniformemente en el intervalo $[-\pi, \pi]$.
+
+\textbf{Solución:} Dado que $\phi \sim \mathcal{U}(-\pi, \pi)$, su PDF es $f_\Phi(\phi) = \frac{1}{2\pi}$. Aplicando el valor esperado:
+\begin{align*}
+\mathbb{E}[y[k]] = \mathbb{E}[\sin(\omega k + \phi)] &= \int_{-\pi}^{\pi} \sin(\omega k + \phi) \frac{1}{2\pi} d\phi \\ &= \frac{1}{2\pi} \left[ -\cos(\omega k + \phi) \right]_{-\pi}^{\pi} \\ &= \frac{1}{2\pi} \left( -\cos(\omega k + \pi) + \cos(\omega k - \pi) \right) = 0
+\end{align*}
+Observe que este cálculo representa el promedio sobre todas las fases posibles en un instante específico $k$, y no un promedio temporal.
+\end{examplebox}
+
+\subsection{Estimación de la Media}
+
+La definición del valor esperado, $\mathbb{E}[X]$, es una abstracción teórica que asume un conocimiento perfecto de la función de densidad $f_X(x)$. Sin embargo, rara vez conocemos esta PDF. En su lugar, disponemos de una cantidad finita de observaciones, representadas por un vector de datos $y = \{y[0], y[1], \dots, y[N-1]\}$. Existen varios estimadores para la media, pero el más utilizado y fundamental es la media muestral.
+
+\paragraph{Media Muestral} La media muestral, denotada convencionalmente como $\bar{y}$, se calcula como el promedio aritmético de las $N$ observaciones disponibles:
+
+\begin{equation} \label{eq:sample_mean}
+\bar{y} = \frac{1}{N} \sum_{k=0}^{N-1} y[k]
+\end{equation}
+
+Esta ecuación asume que todas las observaciones tienen el mismo peso estadístico ($\alpha_k = 1/N$).
+
+\paragraph{Propiedades de la Media Muestral} Al utilizar la media muestral para inferir el verdadero valor de $\mu_y$, es crucial comprender sus propiedades estadísticas, asumiendo que el proceso subyacente que genera a $y[k]$ es estacionario:
+
+\begin{itemize}
+\item[i.] \textbf{Sesgo:} Un estimador es insesgado si su valor esperado coincide con el valor verdadero del parámetro. Para la media muestral, se cumple que $\mathbb{E}[\bar{y}] = \mu_y$, lo que significa que el estimador está perfectamente centrado y no tiene errores sistemáticos.
+
+\item[ii.] \textbf{Consistencia:} A medida que el número de observaciones $N$ tiende a infinito, la media muestral converge hacia el verdadero valor de la media ($\bar{y} \to \mu_y$). Es decir, más datos garantizan una mejor estimación.
+
+\item[iii.] \textbf{Varianza del Estimador:} Debido a que calculamos $\bar{y}$ a partir de variables aleatorias, $\bar{y}$ es, en sí misma, una variable aleatoria con su propia varianza. Si el proceso presenta correlaciones temporales, la variabilidad de nuestra estimación está dada por:
+
+\begin{equation} 
+\label{eq:sample_mean_var}
+\sigma_{\bar{y}}^2 = \frac{1}{N} \sum_{l=-(N-1)}^{N-1} \left( 1 - \frac{|l|}{N} \right) \sigma_{yy}[l]
+\end{equation}
+donde $\sigma_{yy}[l]$ es la función de auto-covarianza teórica de la señal.
+
+\item[iv.] \textbf{Robustez:} La media muestral presenta características de robustez muy pobres frente a valores atípicos (\textit{outliers}). Una sola observación anómala puede desplazar la estimación de la media en una cantidad arbitrariamente grande.
+
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Varianza}
+La media es una de las mejores estimaciones del centro de los valores posibles. Sin embargo, es igualmente (y a veces más) importante conocer la dispersión de dichos resultados.
+La varianza de una variable aleatoria, denotada por $\sigma_X^2$, es la dispersión promedio de los resultados alrededor de su media:
+\begin{equation} \label{eq:var_def}
+\sigma_X^2 = \mathbb{E}[(X - \mu_X)^2] = \int_{-\infty}^{\infty} (x - \mu_X)^2 f_X(x) dx
+\end{equation}
+
+La varianza, y su extensión al caso multivariable (conocida como covarianza), son indispensables para diversas aplicaciones: control estadístico de procesos, análisis de errores en estimaciones, diseño de entradas, entre otros. En la teoría de medición y estimación, la varianza es una medida directa de la precisión de un sensor y de la calidad de un estimador.
+
+\paragraph{Observaciones importantes:}
+\begin{itemize}
+\item La varianza puede reescribirse como:
+\begin{equation} \label{eq:var_alternative}
+\sigma_X^2 = \mathbb{E}[X^2] - \mu_X^2
+\end{equation}
+% \item La definición teórica de varianza se da en el espacio de resultados. No debe confundirse con la definición de varianza muestral utilizada para una serie de tiempo.
+\item Una varianza grande indica una amplia dispersión de los resultados alrededor de su centro estadístico. Naturalmente, en el límite cuando $\sigma_X^2 \to 0$, $X$ se convierte en una variable determinística.
+\item  La raíz cuadrada positiva de la varianza se conoce como la \textit{desviación estándar}, denotada por $\sigma_X$.
+\end{itemize}
+
+\begin{examplebox}[Ejemplo: Varianza de una variable con distribución de Laplace] \label{ex:var_laplace}
+Determine la varianza de una variable aleatoria $X$ que sigue una distribución de Laplace, cuya PDF está dada por:
+\begin{equation*}
+f_X(x) = \frac{1}{2b} \exp \left( - \frac{|x - \mu|}{b} \right)
+\end{equation*}
+\textbf{Solución:} Aplicando la definición de la varianza:
+\begin{align*}\sigma_X^2 = \mathbb{E}[(X - \mu_X)^2] &= \int_{-\infty}^{\infty} (x - \mu_X)^2 \frac{1}{2b} \exp \left( - \frac{|x - \mu|}{b} \right) dx \\&= 2b^2
+\end{align*}
+\end{examplebox}
+
+\subsection{Estimación de la Varianza}
+Existen varios estimadores para la varianza. A continuación, discutiremos las dos versiones más populares de la varianza muestral:
+\begin{equation} \label{eq:sample_variances}
+\hat{\sigma}_{N-1}^2 = \frac{1}{N - 1} \sum_{k=0}^{N-1} (y[k] - \bar{y})^2; \qquad \hat{\sigma}_{N}^2 = \frac{1}{N} \sum_{k=0}^{N-1} (y[k] - \bar{y})^2
+\end{equation}
+
+donde $\bar{y}$ es la media muestral definida previamente.
+
+\paragraph{Propiedades de la varianza muestral:}
+
+\begin{itemize}
+
+\item[i.] \textbf{Sesgo:} El estimador $\hat{\sigma}_{N}^2$ es sesgado, mientras que el estimador $\hat{\sigma}_{N-1}^2$ es insesgado. No obstante, ambos son asintóticamente insesgados (cuando $N \to \infty$).
+
+\item[ii.] \textbf{Consistencia:} La varianza de cada uno de estos estimadores, asumiendo que el proceso $\{y[k]\}$ es ruido blanco, está dada por:
+\begin{equation}
+\text{var}(\hat{\sigma}_{N-1}^2) = \frac{2\sigma^4}{N - 1}; \qquad \text{var}(\hat{\sigma}_{N}^2) = \frac{2(N - 1)\sigma^4}{N^2}
+\end{equation}
+Por lo tanto, ambos estimadores son consistentes (su varianza tiende a cero con más datos), pero el estimador $\hat{\sigma}_{N}^2$ tiene un menor error estándar y es eficiente para muestras finitas.
+
+\textit{Nota:} Para la mayoría de los casos prácticos utilizaremos el estimador $\hat{\sigma}_{N}^2$, ya que es matemáticamente compatible con el estimador de la función de auto-covarianza (ACVF) que aparecerá más adelante.
+
+\item[iii.] \textbf{Robustez:} Como es de esperar, la desviación estándar muestral es altamente sensible a la presencia de valores atípicos (\textit{outliers}). En situaciones donde la robustez es una necesidad estricta, se suelen utilizar tres medidas alternativas: el Rango Intercuartílico (IQR), la Desviación Absoluta Media y la Desviación Absoluta de la Mediana.
+
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Combinaciones Lineales de Variables Aleatorias}
+
+En diversas aplicaciones, incluyendo la estimación, la identificación y la predicción, es necesario lidiar con variables aleatorias que surgen de combinaciones lineales de otras variables aleatorias. Es fundamental saber cómo se relacionan la media y la varianza de estas nuevas variables con las originales.
+
+Considere un vector de $M$ variables aleatorias $X = [X_1, X_2, \dots, X_M]^T$ y una nueva variable aleatoria $Y$ definida como una combinación lineal de los elementos de $X$:
+
+\begin{equation} \label{eq:linear_comb}
+Y = a + \sum_{i=1}^{M} b_i X_i = a + b^T X
+\end{equation}
+
+donde $b = [b_1, b_2, \dots, b_M]^T$ es un vector de coeficientes determinísticos y $a$ es una constante. Las propiedades de primer y segundo orden de $Y$ pueden expresarse como:
+
+\begin{align} 
+\mu_Y &= a + b^T \mu_X \label{eq:linear_mean} \\
+\sigma_Y^2 &= b^T \Sigma_X b \label{eq:linear_var}
+\end{align}
+
+donde $\Sigma_X$, conocida como la \textit{matriz de covarianza}, es el análogo multivariable de la varianza (la cual se definirá formalmente en la siguiente sección).
+
+\paragraph{Propiedades de las variables con distribución Gaussiana}
+
+Para cerrar el estudio univariado, es imperativo entender las razones por las cuales la distribución Gaussiana ocupa un lugar tan especial. Existen tres razones principales:
+
+\begin{enumerate}
+    \item \textbf{Caracterización completa:} La distribución Gaussiana queda caracterizada en su totalidad por sus dos primeros momentos (media y varianza).
+    
+    \item \textbf{Invarianza lineal:} Una combinación lineal de variables aleatorias Gaussianas también posee una distribución Gaussiana. Generalizando el resultado de la Ecuación \eqref{eq:linear_comb}, si $X$ es un vector aleatorio con distribución normal conjunta $\mathcal{N}(\mu_X, \Sigma_X)$, cualquier transformación lineal $Y = A + BX$ tendrá una distribución Gaussiana con $\mu_Y = A + B\mu_X$ y $\Sigma_Y = B\Sigma_X B^T$.
+    
+    \item \textbf{Teorema del Límite Central (CLT):} Este clásico teorema de la estadística establece que la suma de un gran número de variables aleatorias independientes tiende a seguir una distribución Gaussiana a medida que $M \to \infty$, sin importar cuál sea la distribución original de dichas variables. Es gracias al CLT que podemos derivar las distribuciones de los estimadores de parámetros (como la media muestral) y justificar empíricamente que el ruido de medición suele ser Gaussiano.
+\end{enumerate}
+
+\section{El Caso Multivariado}
+
+En el análisis de eventos estadísticos y señales aleatorias, frecuentemente se requiere analizar dos o más variables de forma simultánea. Resulta de particular interés examinar la presencia de dependencias lineales, desarrollar modelos lineales y predecir una variable aleatoria utilizando otro conjunto de variables. Es instructivo comenzar con el caso bivariado.
+
+\subsection{Función de Densidad Conjunta}
+
+Cuando se analiza más de una variable, entra en juego la noción de función de densidad de probabilidad conjunta. Para dos variables continuas $X$ e $Y$, la probabilidad de que tomen valores dentro de una región rectangular en el espacio real 2D (por ejemplo, altura y peso, o temperatura y presión) está dada por:
+
+\begin{equation}
+\text{Pr}(x_1 \leq X \leq x_2, \, y_1 \leq Y \leq y_2) = \int_{y_1}^{y_2} \int_{x_1}^{x_2} f_{XY}(x, y) \, dx\,dy
+\end{equation}
+
+En el análisis probabilístico de dos variables, surgen dos preguntas fundamentales:
+\begin{enumerate}
+    \item ¿Cuál es la probabilidad de $X$ independientemente del resultado de $Y$? (\textit{Densidad marginal}).
+    \item ¿Cuál es la probabilidad de $X$ dado un resultado específico conocido de $Y$? (\textit{Densidad condicional}).
+\end{enumerate}
+
+\paragraph{Densidad marginal e Independencia}
+
+La densidad marginal se obtiene evaluando la probabilidad de la variable de interés sobre todo  el dominio de la otra variable:
+
+\begin{equation}
+f_X(x) = \int_{-\infty}^{\infty} f_{XY}(x, y) \, dy, \qquad f_Y(y) = \int_{-\infty}^{\infty} f_{XY}(x, y) \, dx
+\end{equation}
+
+Se dice que dos variables aleatorias son \textbf{independientes} si la probabilidad de su ocurrencia conjunta es el producto de sus probabilidades individuales. Matemáticamente, esto significa que la densidad conjunta es separable:
+
+\begin{equation} \label{eq:independence}
+f_{XY}(x, y) = f_X(x) f_Y(y)
+\end{equation}
+
+\paragraph{Densidad y Valor Esperado Condicional}
+
+La densidad condicional se utiliza para evaluar la probabilidad de un evento dado que otro evento ya ha ocurrido. La función de densidad condicional de $Y$ dado que $X = x$ es:
+
+\begin{equation}
+f_{Y|X=x}(y) = \frac{f_{XY}(x, y)}{f_X(x)}
+\end{equation}
+
+A partir de esta densidad, se define el \textbf{valor esperado condicional} de $Y$ dado $X = x$:
+
+\begin{equation} \label{eq:cond_expectation}
+\mathbb{E}[Y|X = x] = \int_{-\infty}^{\infty} y f_{Y|X=x}(y) \, dy
+\end{equation}
+
+% El valor esperado condicional es una herramienta invaluable en la teoría de la predicción.
+
+\subsection{Covarianza}
+
+Una de las preguntas más útiles en la teoría de la predicción es si dos variables aleatorias se influencian mutuamente. En particular, queremos saber si la variabilidad en $X$ está conectada con la variabilidad en $Y$ y viceversa.
+
+El estadístico que mide esta relación lineal entre dos variables aleatorias se conoce como covarianza y se define como:
+
+\begin{equation} \label{eq:cov_def}
+\sigma_{XY} = \mathbb{E}[(X - \mu_X)(Y - \mu_Y)] = \int_{-\infty}^{\infty} \int_{-\infty}^{\infty} (x - \mu_X)(y - \mu_Y) f_{XY}(x, y) \, dx\,dy
+\end{equation}
+
+La covarianza es la propiedad de segundo orden de la PDF conjunta. Puede reescribirse  como:
+\begin{equation}
+\sigma_{XY} = \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y]
+\end{equation}
+
+Claramente, si $Y = X$, obtenemos la varianza de $X$. Por lo tanto, la covarianza es una medida de la dispersión \textit{conjunta} de $X$ e $Y$.
+
+\begin{examplebox}[Ejemplo: Covarianza y Estimación por Mínimos Cuadrados] \label{ex:cov_ols}
+Considere ajustar un modelo lineal (predictor) $\hat{Y} = \alpha X + \beta$ con el siguiente criterio de ajuste:
+\begin{equation*}
+\min_{\alpha, \beta} J(\alpha, \beta) = \min_{\alpha, \beta} \mathbb{E}[(Y - \hat{Y})^2] =\mathbb{E}[(Y - \alpha X - \beta)^2]
+\end{equation*}
+Asumiendo $\mathbb{E}[X] = 0$ por simplicidad, la solución óptima se obtiene derivando e igualando a cero:
+\begin{align*}
+\frac{\partial J}{\partial \alpha} &= -2\mathbb{E}[YX] + 2\alpha\mathbb{E}[X^2] = 0 \\
+\frac{\partial J}{\partial \beta} &= -2\mathbb{E}[Y] + 2\beta = 0
+\end{align*}
+Las estimaciones óptimas de los parámetros resultan ser:
+\begin{equation*}
+\hat{\alpha}^* = \frac{\mathbb{E}[XY]}{\mathbb{E}[X^2]}= \frac{\sigma_{YX}}{\sigma_{XX}}, \qquad \hat{\beta}^* = \mathbb{E}[Y]
+\end{equation*}
+\end{examplebox}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Para un vector de $N$ variables aleatorias $X = [X_1, X_2, \dots, X_N]^T$, la covarianza se extiende a una \textbf{matriz de covarianza}:
+
+\begin{equation} \label{eq:cov_matrix}
+\Sigma_X = \mathbb{E}[(X - \mu_X)(X - \mu_X)^T] =
+\begin{bmatrix}
+\sigma_{X_1}^2 & \sigma_{X_1 X_2} & \cdots & \sigma_{X_1 X_N} \\
+\sigma_{X_2 X_1} & \sigma_{X_2}^2 & \cdots & \sigma_{X_2 X_N} \\
+\vdots & \vdots & \ddots & \vdots \\
+\sigma_{X_N X_1} & \sigma_{X_N X_2} & \cdots & \sigma_{X_N}^2
+\end{bmatrix}
+\end{equation}
+
+La diagonal principal de $\Sigma_X$ contiene las varianzas individuales de cada variable, mientras que los elementos fuera de la diagonal representan las covarianzas entre cada par de variables.
+
+\paragraph{Propiedades fundamentales de la covarianza:}
+\begin{itemize}
+    \item[i.] Es una medida simétrica ($\sigma_{XY} = \sigma_{YX}$), por lo que no puede utilizarse para detectar causalidad o direccionalidad (causa-efecto).
+    \item[ii.] La matriz de covarianza $\Sigma_X$ es siempre simétrica y semidefinida positiva.
+    \item[iii.] Únicamente es una medida de la relación lineal entre dos variables aleatorias. Si $\sigma_{XY} = 0$, no existe relación lineal, pero podría existir una fuerte dependencia no lineal.
+    \item[iv.] Es sensible a la elección de unidades físicas de las variables (no es invariante a la escala). Además, no está acotada, lo que impide inferir la fuerza relativa de la relación lineal únicamente observando su magnitud.
+\end{itemize}
+
+Para superar esta última limitación, se introduce una versión normalizada de la covarianza.
+
+\subsection{Correlación}
+
+La correlación es simplemente la covarianza normalizada por las desviaciones estándar de ambas variables:
+
+\begin{equation} \label{eq:correlation_def}
+\rho_{XY} = \frac{\sigma_{XY}}{\sigma_X \sigma_Y}
+\end{equation}
+
+La correlación hereda todas las propiedades de la covarianza (simetría, invarianza a la dirección y capacidad de detectar linealidad), pero añade una ventaja fundamental: está estrictamente acotada. Para cualquier distribución bivariada con momentos de segundo orden finitos, se cumple que:
+
+\begin{equation*}
+|\rho_{XY}| \leq 1
+\end{equation*}
+
+Cuando la igualdad se cumple ($|\rho_{XY}| = 1$), implica que con probabilidad 1 existe una relación lineal determinística perfecta de la forma $Y = \alpha X + \beta$.
+
+Por otro lado, cuando $\sigma_{XY} = 0$ (y por ende $\rho_{XY} = 0$), se dice que las variables están incorrelacionadas. A partir de la definición de la covarianza, esta condición implica que el valor esperado del producto es el producto de los valores esperados:
+
+\begin{equation} \label{eq:uncorrelated}
+\mathbb{E}[XY] = \mathbb{E}[X]\mathbb{E}[Y]
+\end{equation}
+
+\paragraph{Independencia vs. Incorrelación}
+
+Es vital no confundir la incorrelación con la independencia:
+\begin{itemize}
+    \item La \textit{independencia} exige la separabilidad de la función de densidad conjunta ($f_{XY}(x, y) = f_X(x)f_Y(y)$), lo que descarta cualquier tipo de relación (lineal o no lineal).
+    \item La \textit{incorrelación} solo exige la separabilidad del valor esperado conjunto, como se ve en la Ecuación \eqref{eq:uncorrelated}. 
+\end{itemize}
+Por lo tanto, la independencia es un requisito mucho más estricto. Dos variables independientes siempre estarán incorrelacionadas, pero dos variables incorrelacionadas no necesariamente son independientes (podrían tener una fuerte dependencia no lineal). 
+
+Existe una \textbf{excepción fundamental}: si $X$ e $Y$ siguen conjuntamente una distribución Gaussiana, entonces la condición de incorrelación sí equivale a la independencia. Este resultado reitera las enormes ventajas analíticas de asumir distribuciones Gaussianas.
+
+\paragraph{Implicaciones de $|\rho_{XY}| < 1$}
+
+En la práctica, ningún proceso es verdaderamente lineal y determinístico. Si consideramos un proceso $Y = \alpha X + V$, donde $V$ es una componente no explicada e incorrelacionada con $X$, la correlación caerá por debajo de la unidad. 
+
+La caída en la correlación puede deberse a dos factores principales:
+\begin{enumerate}
+    \item Si $V$ representa ruido de medición, una correlación baja entre $Y$ y $X$ indica una pobre \textit{Relación Señal a Ruido} (SNR). Si el ruido domina, la relación lineal subyacente quedará completamente enmascarada ($\rho_{XY} \approx 0$).
+    \item Si $V$ representa no linealidades o variables no medidas, una correlación baja indica que el modelo lineal es insuficiente para explicar la variabilidad de $Y$.
+\end{enumerate}
+
+En la práctica, $V$ contiene tanto efectos no explicados (errores de modelado) como ruido. No resulta trivial distinguir las contribuciones individuales de cada uno, pero el efecto neto es siempre una caída en la correlación.
+
+\paragraph{Limitaciones y Riesgos de la Correlación}
+
+Finalmente, es crucial interpretar la correlación con cautela en el análisis de datos. Para evitar conclusiones precipitadas, se debe tener siempre presente lo siguiente:
+\begin{itemize}
+    \item Valores altos de correlación solo indican que es posible ajustar un modelo lineal matemáticamente, no que exista un mecanismo físico lineal que relacione a $X$ y $Y$.
+    \item La correlación no implica causalidad.
+    \item Un valor de $\rho_{XY} \approx 0$ no descarta una relación funcional; simplemente implica que no se puede ajustar un modelo lineal, o bien, que la relación lineal está completamente ahogada por un alto nivel de ruido.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Correlación Parcial}\label{partial_correlation}
+
+Como hemos aprendido, la covarianza y la correlación son herramientas muy útiles para resaltar las dependencias lineales entre un par de variables. Sin embargo, un factor crítico que exige atención al interpretar la correlación es el efecto de confusión (\textit{confounding}), el cual es esencialmente la manifestación de una relación aparente entre dos variables debido a la influencia oculta de una tercera variable común. 
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\linewidth]{images/confounding.png}
+    \caption{Ilustración del efecto de confusión}
+    \label{fig:placeholder}
+\end{figure}
+
+La correlación ordinaria mide la dependencia lineal \textit{total} (directa e indirecta) entre $X$ e $Y$ a lo largo de todos los caminos posibles. El problema de interés es determinar la correlación únicamente a lo largo de la vía \textit{directa}.
+
+El siguiente ejemplo demuestra teóricamente el concepto de confusión.
+
+\begin{examplebox}[Ejemplo: El Efecto de Confusión] \label{ex:confounding}
+Considere dos variables aleatorias $X = 2Z + 3W$ e $Y = Z + V$, donde $V$, $W$ y $Z$ son variables aleatorias de media cero. Además, se sabe que $W$, $V$ y $Z$ están incorrelacionadas entre sí (es decir, $\sigma_{VW} = \sigma_{WZ} = \sigma_{VZ} = 0$).
+
+Evaluando la covarianza entre $X$ e $Y$ obtenemos:
+\begin{align*}
+\sigma_{XY} &= \mathbb{E}[(2Z + 3W)(Z + V)] \\
+&= \mathbb{E}[2Z^2 + 2ZV + 3WZ + 3WV]
+\end{align*}
+Dado que las variables cruzadas están incorrelacionadas, sus valores esperados conjuntos son cero ($\mathbb{E}[ZV]=0$, etc.). Por lo tanto:
+\begin{equation*}
+\sigma_{XY} = 2\mathbb{E}[Z^2] = 2\sigma_Z^2 \neq 0
+\end{equation*}
+
+Es evidente, por la definición misma del proceso, que en ausencia de $Z$, las variables $Y$ y $X$ estarían completamente incorrelacionadas (ya que $W$ y $V$ lo están). Sin embargo, $X$ e $Y$ ``parecen'' estar correlacionadas puramente por el efecto común que ejerce la variable $Z$ sobre ambas. Esencialmente, la variable $Z$ introduce una dependencia aparente entre $X$ e $Y$.
+\end{examplebox}
+
+Para resolver el efecto de confusión, es necesario calcular la correlación directa entre $Y$ y $X$. En otras palabras, los efectos de $Z$ deben ser descontados o extraídos tanto de $Y$ como de $X$. A este proceso de descontar los efectos de variables de confusión se le conoce como \textit{condicionamiento}. 
+
+Las variables resultantes tras el condicionamiento se denotan como $X.Z$ e $Y.Z$, indicando que ya no contienen los efectos de $Z$. Resulta instructivo imaginar la correlación total y la correlación parcial como los análogos de las derivadas ordinarias y las derivadas parciales en el cálculo, respectivamente.
+
+La correlación parcial difiere de la correlación ordinaria en un solo aspecto: calcula la correlación entre las variables ya descontadas (condicionadas), en lugar de usar las variables ``crudas''. Matemáticamente, la covarianza parcial se denota como:
+ 
+\begin{equation} \label{eq:partial_cov_def}
+\sigma_{XY.Z} = \operatorname{cov}(Y, X | Z) = \mathbb{E}[(Y - \mu_Y)(X - \mu_X) | Z]
+\end{equation}
+
+\textit{Nota:} El concepto de condicionamiento o medidas parciales no se restringe a la correlación lineal. Puede aplicarse a medidas de dependencia no lineal (como la información mutua) y a medidas en el dominio de la frecuencia (como los espectros y la coherencia).
+
+\paragraph{Cálculo de la Correlación Parcial}
+
+La correlación parcial se calcula siguiendo este procedimiento analítico:
+\begin{enumerate}
+    \item[i.] Obtenga las predicciones óptimas de $Y$ y $X$ utilizando únicamente $Z$. Denotemos estas estimaciones como $\hat{Y}(Z)$ y $\hat{X}(Z)$.
+    \item[ii.] Construya las variables condicionadas, que son fundamentalmente los residuos de la predicción:
+    \begin{equation} \label{eq:conditioned_vars}
+    Y.Z = Y - \hat{Y}(Z); \qquad X.Z = X - \hat{X}(Z)
+    \end{equation}
+    Un requisito indispensable es que estos residuos deben estar completamente desprovistos de cualquier efecto lineal de $Z$. Matemáticamente, $\operatorname{cov}(Y.Z, Z) = 0$ y $\operatorname{cov}(X.Z, Z) = 0$. Las predicciones generadas por el método de Mínimos Cuadrados (LS) producen residuos que satisfacen exactamente este requisito de ortogonalidad.
+    \item[iii.] Calcule la covarianza parcial y la correlación parcial aplicando las fórmulas estándar sobre estos residuos:
+    \begin{align} 
+    \sigma_{XY.Z} &= \operatorname{cov}(Y.Z, X.Z) \label{eq:partial_cov_calc} \\
+    \rho_{XY.Z} &= \frac{\sigma_{XY.Z}}{\sqrt{\operatorname{var}(Y.Z)\operatorname{var}(X.Z)}} \label{eq:partial_corr_calc}
+    \end{align}
+\end{enumerate}
+
+Siguiendo el procedimiento anterior, se puede demostrar que la expresión general directa para la correlación parcial (conociendo las correlaciones ordinarias previas) es:
+
+\begin{equation} \label{eq:partial_corr_general}
+\rho_{XY.Z} = \frac{\rho_{XY} - \rho_{YZ}\rho_{ZX}}{\sqrt{1 - \rho_{YZ}^2} \sqrt{1 - \rho_{ZX}^2}}
+\end{equation}
+
+Observe que, si $\rho_{YZ} = 0$ y $\rho_{ZX} = 0$, la correlación parcial se reduce exactamente a la correlación ordinaria ($\rho_{XY.Z} = \rho_{XY}$), como es de esperar cuando no hay efecto de confusión.
+
+\begin{examplebox}[Ejemplo: Correlación Parcial] \label{ex:partial_corr}
+Calcule la correlación parcial entre $Y$ y $X$ basándose en las variables del Ejemplo \ref{ex:confounding}.
+
+\textbf{Solución:} Primero, se calculan las correlaciones ordinarias. Sabiendo que $\operatorname{var}(X) = 4\sigma_Z^2 + 9\sigma_W^2$ y $\operatorname{var}(Y) = \sigma_Z^2 + \sigma_V^2$, tenemos:
+\begin{align*}
+\rho_{XY} &= \frac{2\sigma_Z^2}{\sqrt{\sigma_Z^2 + \sigma_V^2} \sqrt{4\sigma_Z^2 + 9\sigma_W^2}} \\
+\rho_{YZ} &= \frac{\sigma_Z^2}{\sigma_Z\sqrt{\sigma_Z^2 + \sigma_V^2}} = \frac{\sigma_Z}{\sqrt{\sigma_Z^2 + \sigma_V^2}} \\
+\rho_{XZ} &= \frac{2\sigma_Z^2}{\sigma_Z\sqrt{4\sigma_Z^2 + 9\sigma_W^2}} = \frac{2\sigma_Z}{\sqrt{4\sigma_Z^2 + 9\sigma_W^2}}
+\end{align*}
+
+Aplicando la fórmula general de la correlación parcial en la Ecuación \eqref{eq:partial_corr_general}, observamos el numerador:
+\begin{equation*}
+\rho_{XY} - \rho_{YZ}\rho_{XZ} = \frac{2\sigma_Z^2}{\sqrt{\sigma_Z^2 + \sigma_V^2} \sqrt{4\sigma_Z^2 + 9\sigma_W^2}} - \left( \frac{\sigma_Z}{\sqrt{\sigma_Z^2 + \sigma_V^2}} \right)\left( \frac{2\sigma_Z}{\sqrt{4\sigma_Z^2 + 9\sigma_W^2}} \right) = 0
+\end{equation*}
+
+Dado que el numerador es cero, $\rho_{XY.Z} = 0$. Este resultado concuerda perfectamente con nuestra observación inicial: habiendo removido (condicionado) los efectos de $Z$, no existe nada en $X$ y $Y$ que los correlacione directamente de manera lineal.
+\end{examplebox}
+
+\paragraph{Aplicaciones de la correlación parcial}
+
+La correlación parcial encuentra numerosas aplicaciones en el análisis de datos multivariados. En el análisis de series de tiempo, las funciones de auto-correlación parcial (PACF) construidas sobre estos conceptos se utilizan para determinar el orden de los modelos Auto-Regresivos (AR). Finalmente, en el control basado en modelos, las correlaciones parciales se emplean para cuantificar el impacto del desajuste entre el modelo y la planta (mismatch) en aplicaciones de control predictivo.
+
+Este concepto marca la conclusión de la revisión requerida sobre la teoría de variables aleatorias. Con estas bases estadísticas establecidas, estamos listos para adentrarnos en el análisis de señales aleatorias en el dominio del tiempo.

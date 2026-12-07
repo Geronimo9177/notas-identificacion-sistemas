@@ -1,0 +1,109 @@
+\documentclass[11pt]{book}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\decimalpoint
+
+\usepackage{amsmath,amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+
+\usepackage{hyperref}
+
+% Estilo de página
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Análisis y Estimación de Sistemas Dinámicos}
+\lhead{Curso 2027}
+\rfoot{\thepage}
+
+% Colores y cajas
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+
+\newtcolorbox[auto counter, number within=chapter]{examplebox}[1][]{
+    enhanced jigsaw,
+    colback=gray!5!white,
+    colframe=blue!50!black,
+    fonttitle=\bfseries,
+    title={Ejemplo~\thetcbcounter\ifx\relax#1\relax\else: #1\fi},
+    breakable
+}
+
+% Teoremas
+\newtheorem{definition}{Definición}[chapter]
+\newtheorem{theorem}{Teorema}[chapter]
+\newtheorem{proposition}{Proposición}[chapter]
+
+% Numeración por capítulo
+\numberwithin{equation}{chapter}
+\numberwithin{figure}{chapter}
+\numberwithin{table}{chapter}
+
+
+% === Documento ===
+
+\title{Notas de Identificación de Sistemas}
+% \author{Geronimo Marin}
+\date{Curso 2027}
+
+\begin{document}
+
+\frontmatter
+
+\maketitle
+\tableofcontents
+
+%\chapter{Introducción}
+
+\mainmatter
+
+\part{Sistemas Determinísticos}
+
+\include{capitulos/sistemas}
+
+\part{Procesos Aleatorios}
+
+\include{capitulos/proba}
+\include{capitulos/procesos}
+\include{capitulos/correlacion}
+
+
+\part{Fundamentos de Estimación}
+
+
+\include{capitulos/08_estimacion}
+\include{capitulos/09_minimos_cuadrados}
+\include{capitulos/10_maxima_verosimilitud}
+\include{capitulos/11_bayesiano}
+
+
+\part{Identificación de Sistemas}
+
+
+\include{capitulos/12_modelos_no_parametricos}
+\include{capitulos/13_identificacion_series_tiempo}
+\include{capitulos/14_modelos_parametricos}
+\include{capitulos/15_kalman}
+
+% === BIBLIOGRAFÍA ===
+
+%\backmatter
+%\begin{thebibliography}{9}
+
+%\bibitem{Tangirala}
+%Tangirala, A. K. (2015). \textit{Principles of System Identification: Theory and Practice}. CRC Press.
+%\end{thebibliography}
+
+\backmatter
+\bibliographystyle{plain} % estilo: plain, alpha, abbrv, unsrt, etc.
+\bibliography{references}
+
+\end{document}

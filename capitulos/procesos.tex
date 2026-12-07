@@ -1,0 +1,323 @@
+\chapter{Señales y Procesos Aleatorios}
+
+Este capitulo está dedicado a los conceptos fundamentales de las señales y procesos aleatorios en tiempo discreto, con especial énfasis en las nociones de realización, estacionariedad y ergodicidad.
+
+A modo de motivación, considere las mediciones de cuatro variables físicas diferentes: la temperatura en un lazo de control industrial, la velocidad del viento en una región geográfica específica, los precios de cierre diarios de un índice bursátil, y el electrocardiograma (ECG) de un paciente. Las variaciones en estas señales no pueden ser explicadas de manera completa o precisa por ninguna función matemática conocida, ni es posible identificar todas las causas exactas que las provocan. 
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.7\linewidth]{images/ejemplos_random.eps}
+    \caption{Ejemplos de señales aleatorias}
+    \label{fig:examples_random_signals}
+\end{figure}
+
+Al igual que en el caso de las variables aleatorias aisladas, recurrimos a la teoría de la probabilidad. El enfoque probabilístico consiste en predecir las posibles trayectorias de evolución de la señal y luego asociar probabilidades a cada uno de esos posibles resultados. Esta es la idea central del análisis de señales aleatorias.
+
+\section{Definiciones Fundamentales}
+
+Comenzamos el desarrollo formal con la definición de una señal aleatoria.
+
+\begin{definition}
+Una señal aleatoria (en tiempo discreto) es una función $x[k]$ cuyos valores no pueden describirse completamente mediante una función determinística. En cada instante de tiempo $k$, el valor de la señal está caracterizado por una distribución de probabilidad.
+
+\end{definition}
+
+Una definición alternativa, mucho más rigurosa y útil para el análisis matemático, es la siguiente:
+
+\begin{definition}
+Una señal aleatoria en tiempo discreto, denotada como:
+\begin{equation}
+\textbf{X} = \{x[1], x[2], \dots, x[k], x[k+1], \dots\}
+\end{equation}
+es una secuencia ordenada de variables aleatorias en el dominio temporal, espacial o de la frecuencia. Sus características solo pueden describirse mediante leyes probabilísticas.
+\end{definition}
+
+La esencia de esta definición radica en que es imposible predecir la evolución de una señal aleatoria con absoluta certeza.
+
+\begin{definition} \label{def:random_process_2}
+El mecanismo físico, sistema o subsistema que genera una señal aleatoria se denomina proceso aleatorio.
+\end{definition}
+
+En la literatura, las frases ``señal aleatoria'' y ``proceso aleatorio'' se utilizan indistintamente, ya que ninguna señal puede existir sin un proceso subyacente que la genere.
+
+\paragraph{Implicaciones de la aleatoriedad en las señales}
+
+Al utilizar el término ``aleatoriedad'', es de vital importancia prestar atención a dos hechos clave:
+\begin{itemize}
+    \item[1.] \textbf{Predictibilidad limitada:} Una señal aleatoria no puede predecirse con exactitud. Esto no descarta la posibilidad de predecirla (de hecho, muchas señales aleatorias muestran patrones discernibles), sino que implica que cualquier predicción se hará siempre con un nivel de confianza inferior al 100\%.
+    \item[2.] \textbf{El origen de la incertidumbre:} La ``aleatoriedad'' rara vez es una propiedad inherente de la naturaleza del proceso en sí. Por lo general, surge de nuestra ignorancia de la física subyacente y de las causas que gobiernan el fenómeno. Incluso cuando se identifican las causas, es muy probable que no podamos medirlas todas, o que nuestras mediciones contengan ruido e imprecisiones.
+\end{itemize}
+
+
+El siguiente ejemplo ilustran estas realidades.
+
+\begin{examplebox}[Ejemplo: Precios del mercado de valores] \label{ex:stock_market}
+Considere el problema de predecir el precio de una acción bursátil. La primera dificultad radica en la falta de un conocimiento completo de todos los factores que influyen en el precio. Incluso si fuéramos capaces de enumerar todos los factores, muchos de ellos (como la situación política mundial o la psicología de los inversores) son directamente imposibles de medir cuantitativamente de forma exacta.
+\end{examplebox}
+
+\subsection{Series de Tiempo}
+
+El término serie de tiempo se utiliza tradicionalmente para denotar una colección finita y ordenada de observaciones:
+\begin{equation} \label{eq:time_series}
+\mathbf{x} = [x[1], x[2], \dots, x[N]]^T
+\end{equation}
+Estas observaciones pueden provenir de un proceso aleatorio, de un proceso determinístico, o de una mezcla de ambos. El análisis de señales aleatorias ha sido tradicionalmente denominado \textit{análisis de series de tiempo}. El problema central de este campo es, precisamente, el modelado matemático de dichas series.
+
+\section{La Noción de Realización}
+
+La noción de realización es el concepto central de la teoría de señales aleatorias, y es la clave para entender el mayor desafío en el análisis de series de tiempo.
+
+Como se mencionó anteriormente, una serie de tiempo es una colección ordenada de observaciones. Sin embargo, debido a que la señal es aleatoria, cada observación es solo una de las múltiples posibilidades probabilísticas. Como resultado, un registro único de datos es solo uno de los infinitos conjuntos de observaciones que pudieron haber ocurrido. Por esta razón, a un registro de longitud finita de un proceso aleatorio se le llama una \textit{realización} del proceso.
+
+\begin{examplebox}[Ejemplo: Medición de nivel de líquido con múltiples sensores]
+Considere el experimento de medir el nivel de líquido en un tanque de almacenamiento. Despreciando cualquier pérdida, el nivel físico real es constante. 
+
+\begin{figure}[H]
+        \centering
+        \includegraphics[width=0.9\linewidth]{images/realizaciones_nivel.eps}
+        \caption{Diferentes realizaciones (mediciones de sensores) de un mismo nivel de líquido constante.}
+        \label{fig:realizations}
+\end{figure}
+
+Si utilizamos un sensor para observar el proceso, obtendremos una única serie de tiempo. Si colocamos tres sensores idénticos simultáneamente, cada sensor registrará fluctuaciones ligeramente distintas debido a su propio ruido eléctrico. Cada sensor está observando la misma variable física, pero entregando un registro diferente. Este es el caso con todas las mediciones en la práctica.
+\end{examplebox}
+La situación típica es que solo disponemos de una única realización (un solo conjunto de datos históricos). El desafío clave en el análisis de señales aleatorias es lograr inferir las propiedades de todo el proceso y construir modelos fiables a partir de ese único registro. 
+
+Ante esto, surgen dos preguntas de suma importancia:
+\begin{enumerate}
+    \item ¿Qué tan confiables son las estimaciones (de parámetros, media, varianza, etc.) calculadas a partir de una única realización?
+    \item ¿Es suficiente una sola realización?
+\end{enumerate}
+
+Para que las inferencias extraídas de un único registro de datos sean útiles y matemáticamente válidas, el proceso debe cumplir obligatoriamente con dos condiciones fundamentales: la \textit{estacionariedad} y la \textit{ergodicidad}. Estos conceptos se discutirán en detalle en las siguientes secciones.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Estacionariedad}
+
+Las nociones de media, varianza, covarianza y correlación que introdujimos en el capítulo anterior se aplicaron a variables aleatorias aisladas. Ahora, al tratar con un proceso aleatorio, no tenemos una sola variable, sino una \textit{secuencia de variables aleatorias} indexadas en el tiempo: $x[1], x[2], \dots, x[k]$.
+
+En principio, la variable aleatoria correspondiente a cada instante $k$ podría tener su propia función de densidad de probabilidad, su propia media $\mu_k$ y su propia varianza $\sigma_k^2$. Si las propiedades estadísticas de un proceso cambian con el tiempo, el análisis se vuelve rápidamente inmanejable. Estaríamos intentando modelar un ``blanco móvil'' utilizando una sola trayectoria observada.
+
+Para que el análisis matemático y la predicción sean factibles, es necesario que las propiedades estadísticas se mantengan constantes a lo largo del tiempo. Esta exigencia matemática se conoce como \textbf{estacionariedad}. 
+
+Como se ilustra en la Figura \ref{fig:estacionariedad_comparacion}, una simple inspección visual a veces permite intuir la naturaleza del proceso: la primera serie fluctúa de forma estable alrededor de una media (estacionaria), la segunda presenta una clara periodicidad estable, mientras que la tercera muestra una tendencia alcista y una varianza creciente, lo cual descarta inmediatamente la posibilidad de que sea estacionaria.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/examples_stationary.eps}
+    \caption{Ejemplos de series de tiempo estacionarias y no estacionarias}
+    \label{fig:estacionariedad_comparacion}
+\end{figure}
+
+\subsection{Estacionariedad Estricta}
+
+De manera intuitiva, un proceso es estacionario si su comportamiento estadístico no cambia por un desplazamiento en el tiempo. Formalmente:
+
+\begin{definition}
+Un proceso aleatorio es estrictamente estacionario si todas sus propiedades estadísticas permanecen invariantes ante desplazamientos en el tiempo. Es decir, la función de densidad de probabilidad conjunta de cualquier conjunto de observaciones cumple que:
+\begin{equation}
+f(x[1], x[2], \dots, x[N]) = f(x[1 + \tau], x[2 + \tau], \dots, x[N + \tau])
+\end{equation}
+para cualquier desplazamiento temporal $\tau \in \mathbb{Z}^+$ y cualquier número de observaciones $N \in \mathbb{Z}^+$.
+\end{definition}
+
+Esta condición es sumamente fuerte. Implica que \textit{todos} los momentos estadísticos (media, varianza, asimetría, etc.) y todas las distribuciones conjuntas son idénticas en cualquier ventana de tiempo. En la realidad, rara vez existe un proceso que satisfaga requisitos tan estrictos, y verificar empíricamente esta condición es una tarea prácticamente imposible.
+
+El requerimiento de estacionariedad estricta es análogo al requerimiento estricto de invarianza en el tiempo o linealidad para procesos determinísticos. Ambas son suposiciones académicamente convenientes, pero rara vez se satisfacen a la perfección en la práctica.
+
+\subsection{Estacionariedad Débil}
+
+Aunque ningún proceso en la realidad permanece inmutable con el paso del tiempo, en la práctica asumimos que las escalas de tiempo de predicción o de análisis son lo suficientemente cortas como para considerar que los cambios estadísticos son insignificantes.
+
+Afortunadamente, para el desarrollo de la gran mayoría de los modelos lineales, solo nos interesan las propiedades de primer y segundo orden. Esto nos permite establecer un requisito estadístico mucho más relajado y práctico.
+
+\begin{definition}[Estacionariedad Débil] \label{def:wss}
+Un proceso aleatorio $x[k]$ se denomina débilmente estacionario, o estacionario en sentido amplio, si satisface las siguientes tres condiciones:
+\begin{enumerate}
+    \item[i.] Su valor esperado (media) es constante y no depende del tiempo:
+    \begin{equation} \label{eq:wss_mean}
+    \mathbb{E}[x[k]] = \mu \quad (\text{constante } \forall k)
+    \end{equation}
+    \item[ii.] El proceso tiene una varianza finita y constante:
+    \begin{equation} \label{eq:wss_var}
+    \mathbb{E}[(x[k] - \mu)^2] = \sigma^2 < \infty \quad (\text{constante } \forall k)
+    \end{equation}
+    \item[iii.] La covarianza entre dos muestras cualquiera de la señal depende únicamente de la distancia temporal (el retraso o \textit{lag} $l$) entre ellas, y no de su posición absoluta en el tiempo $k$:
+    \begin{equation} \label{eq:wss_cov}
+    \operatorname{cov}(x[k], x[k-l]) = \mathbb{E}[(x[k] - \mu)(x[k-l] - \mu)] = \sigma_{xx}[l]
+    \end{equation}
+\end{enumerate}
+\end{definition}
+
+Dado que esta definición se basa exclusivamente en las propiedades hasta el segundo orden, a un proceso débilmente estacionario también se le conoce como \textit{proceso estacionario de segundo orden}. 
+
+Es evidente que la estacionariedad estricta implica la estacionariedad débil, pero lo inverso no es cierto. Sin embargo, existe una \textbf{excepción fundamental}: si un proceso aleatorio sigue una distribución conjunta Gaussiana, la estacionariedad de segundo orden garantiza automáticamente la estacionariedad estricta, ya que la distribución Gaussiana queda completamente definida por su media y su covarianza.
+
+De aquí en adelante, cuando se utilice el término ``estacionario'', se asumirá por defecto que nos referimos a la Estacionariedad Débil. Además, cabe destacar que el concepto de estacionariedad débil también puede extenderse a señales compuestas por componentes determinísticos y aleatorios. Esta extensión, conocida como \textit{cuasi-estacionariedad}, resulta particularmente útil en la identificación de sistemas.
+
+Para ilustrar por qué las propiedades de segundo orden son suficientes para el modelado lineal, consideremos el siguiente ejemplo de ajuste de un modelo auto-regresivo.
+
+\begin{examplebox}[Ejemplo: Las propiedades de segundo orden en el modelado] \label{ex:ar_modeling}
+El modelo Auto-Regresivo (AR) es una herramienta lineal muy popular para predecir el curso de un proceso aleatorio. Suponga que deseamos ajustar un modelo AR de primer orden, AR(1), a una serie de tiempo de media cero $x[k]$. Este modelo pronostica la serie como una función lineal de su pasado inmediato:
+\begin{equation*}
+\hat{x}[k] = -a_1 x[k-1]
+\end{equation*}
+
+Un criterio clásico es elegir el parámetro $a_1$ de modo que minimice la varianza de los errores de predicción:
+\begin{equation*}
+\min_{a_1} J(a_1) = \min_{a_1} \mathbb{E}[(x[k] - \hat{x}[k])^2] = \min_{a_1} \mathbb{E}[(x[k] + a_1 x[k-1])^2]
+\end{equation*}
+
+La estimación óptima se obtiene derivando $J$ respecto a $a_1$ e igualando a cero:
+\begin{align*}
+\frac{dJ}{da_1} &= 2\mathbb{E}[x[k]x[k-1]] + 2a_1\mathbb{E}[x^2[k-1]] = 0 \\
+\implies a_1 &= -\frac{\mathbb{E}[x[k]x[k-1]]}{\mathbb{E}[x^2[k-1]]}
+\end{align*}
+
+Dado que la serie tiene media cero, los valores esperados corresponden exactamente a la covarianza con un retraso de 1 ($\sigma_{xx}[1]$ ) y a la varianza de la señal ($\sigma_x^2$):
+\begin{equation*}
+a_1 = -\frac{\sigma_{xx}[1]}{\sigma_x^2}
+\end{equation*}
+
+Este resultado demuestra que, mientras la covarianza en el retraso 1 y la varianza de la serie sean invariantes en el tiempo, el parámetro óptimo del modelo $a_1$ será constante y no requerirá actualizaciones continuas.
+\end{examplebox}
+
+\subsection{No Estacionariedad}
+
+Como señalamos anteriormente, la estacionariedad es en gran medida una idealización de la realidad, al igual que la linealidad es una idealización del mundo físico. No existe ningún proceso real cuyas propiedades estadísticas permanezcan inmutables para siempre. 
+
+Cualquier señal que viole alguna de las condiciones de la Definición \ref{def:wss} se considera un proceso no estacionario. Un ejemplo analítico clásico es el de una onda senoidal con una fase aleatoria acotada.
+
+\begin{examplebox}[Ejemplo: Un Proceso No Estacionario] \label{ex:non_stationary_sine}
+Considere la señal aleatoria:
+\begin{equation*}
+x[k] = A\cos(\omega k + \phi)
+\end{equation*}
+donde la amplitud $A$ y la frecuencia $\omega$ son constantes determinísticas, pero la fase $\phi$ es una variable aleatoria con distribución uniforme en el intervalo $[0, \pi]$. Su función de densidad es $f(\phi) = \frac{1}{\pi}$.
+
+Evaluemos la media del proceso en cualquier instante $k$:
+\begin{align*}
+\mathbb{E}[x[k]] = \mathbb{E}[A\cos(\omega k + \phi)] &= \int_{0}^{\pi} A\cos(\omega k + \phi) f(\phi) d\phi \\
+&= \frac{A}{\pi} \int_{0}^{\pi} \cos(\omega k + \phi) d\phi \\
+&= \frac{A}{\pi} \left[ \sin(\omega k + \phi) \right]_{0}^{\pi} \\
+&= \frac{A}{\pi} \left( \sin(\omega k + \pi) - \sin(\omega k) \right)
+\end{align*}
+
+Usando la identidad trigonométrica $\sin(\theta + \pi) = -\sin(\theta)$, obtenemos:
+\begin{equation*}
+\mathbb{E}[x[k]] = -\frac{2A}{\pi} \sin(\omega k)
+\end{equation*}
+
+El resultado muestra claramente que el valor esperado de la señal oscila y depende directamente del tiempo $k$. Al violar la primera condición de estacionariedad (media constante), concluimos que este es un proceso no estacionario. 
+
+\textit{(Nota: Resulta matemáticamente interesante que si la fase $\phi$ se distribuyera uniformemente en un ciclo completo $[-\pi, \pi]$, como se demostró en el Ejemplo \ref{ex:mean_sinusoid}, la media sería estrictamente cero en todo instante, cumpliendo la primera condición para ser débilmente estacionario).}
+\end{examplebox}
+
+\subsection{Clasificación y Tratamiento de las No Estacionariedades}
+
+En la práctica, un proceso puede ser no estacionario respecto a uno o más de sus momentos estadísticos. Las no estacionariedades se clasifican ampliamente en dos categorías:
+
+\begin{enumerate}
+    \item \textbf{No estacionariedades determinísticas:} Cuando los cambios en las propiedades estadísticas son funciones explícitas del tiempo. Ejemplos clásicos incluyen las tendencias (cambios lentos en la media) y la estacionalidad periódica.
+    \item \textbf{No estacionariedades estocásticas:} Cuando la falta de estacionariedad es intrínseca a la dinámica aleatoria del sistema. El ejemplo más prominente en ingeniería y finanzas es el proceso integrador (o \textit{caminata aleatoria}), donde la varianza del proceso crece indefinidamente con el paso del tiempo.
+\end{enumerate}
+
+El propósito de esta sección es destacar los dos tipos de no estacionariedades más comúnmente encontrados: las de tipo tendencia y las de tipo integrador, y esbozar los métodos para lidiar con ellas.
+
+\paragraph{No estacionariedades de tipo Tendencia}
+
+Cuando la media cambiante de un proceso puede ser modelada como una función explícita del tiempo (por ejemplo, una tendencia lineal, exponencial o parabólica), estamos ante una no estacionariedad de tipo tendencia (\textit{trend-type}). 
+
+Un modelo matemático adecuado para este tipo de procesos es la superposición aditiva de un componente determinístico y uno estocástico estacionario:
+\begin{equation} \label{eq:trend_stationary}
+x[k] = \mu_k + w[k]
+\end{equation}
+donde $\mu_k$ es una función polinomial determinística del tiempo (por ejemplo, una tendencia lineal $\mu_k = a + bk$) y $w[k]$ es una señal residual débilmente estacionaria. A este tipo de procesos se les conoce formalmente como procesos \textbf{estacionarios en tendencia} (\textit{trend-stationary}).
+
+Para modelar y analizar estas señales, el procedimiento estándar consiste en el \textbf{detrending} (eliminación de tendencia). Esto se logra ajustando un modelo polinomial explícito a los datos (usualmente por Mínimos Cuadrados) y restando este ajuste de la señal original. Alternativamente, se pueden utilizar filtros de suavizado. Si tras restar la tendencia, la serie residual $w[k]$ exhibe un comportamiento estacionario, se puede proceder a ajustar un modelo lineal clásico sobre ella.
+
+La Figura \ref{fig:tendencia_residuos} muestra un ejemplo clásico de este procedimiento. En el panel superior se observa el ajuste de una tendencia lineal, mientras que el panel inferior muestra la serie residual tras la sustracción.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\linewidth]{images/trend.eps}
+    \caption{No estacionariedad de tipo tendencia (superior) y sus residuos (inferior)}
+    \label{fig:tendencia_residuos}
+\end{figure}
+
+\paragraph{No estacionariedades de tipo Integrador}
+
+Uno de los procesos no estacionarios más comunes y engañosos en la naturaleza es el proceso de caminata aleatoria (\textit{random walk}), el cual es un caso especial del movimiento Browniano y representa la categoría estocástica.
+
+El proceso integrador más simple se define como la acumulación (suma) de shocks aleatorios impredecibles a lo largo del tiempo:
+\begin{equation} \label{eq:random_walk}
+x[k] = \sum_{n=0}^{k} e[n]
+\end{equation}
+donde $e[n]$ es ruido blanco (una secuencia de variables aleatorias independientes e idénticamente distribuidas, usualmente de media cero). El calificativo de ``integrador'' es consecuencia directa de la Ecuación \eqref{eq:random_walk}: en cualquier instante, el valor de la señal es la integración de todos los impactos aleatorios desde el origen del tiempo. La varianza de este proceso crece linealmente con el tiempo ($\sigma_x^2 = k \sigma_e^2$), violando la condición de estacionariedad débil. El índice bursátil mostrado en nuestro ejemplo introductorio es un caso clásico de este comportamiento.
+
+Observemos que el modelo de la Ecuación \eqref{eq:random_walk} también puede reescribirse evaluando la diferencia entre la muestra actual y la pasada:
+\begin{equation} \label{eq:differencing}
+x[k] - x[k-1] = e[k]
+\end{equation}
+
+Esta ecuación indica que si tomamos la primera diferencia de la señal, la serie resultante posee un comportamiento perfectamente estacionario. Por esta razón, un proceso integrador también se conoce como \textit{proceso estacionario en diferencias} (\textit{difference stationary}). 
+
+Como se evidencia claramente en la Figura \ref{fig:caminata_diferenciada}, la primera diferencia transforma una caminata aleatoria en una señal puramente estacionaria.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\linewidth]{images/integrating.eps}
+    \caption{Caminata aleatoria (superior) y su serie diferenciada (inferior)}
+    \label{fig:caminata_diferenciada}
+\end{figure}
+
+Se puede mostrar que aplicar una simple operación de diferenciación (primera diferencia) no solo estabiliza procesos integradores, sino que también elimina por completo cualquier tendencia lineal. Una segunda diferencia elimina tendencias cuadráticas, y así sucesivamente.
+
+Por un lado, la diferenciación parece ser una herramienta universal para forzar la estacionariedad. Sin embargo, tiene efectos secundarios potencialmente perjudiciales: equivale a someter la serie a un filtro pasa-altas. Al diferenciar, se puede eliminar gran parte del contenido útil de baja frecuencia de la dinámica del sistema y, al mismo tiempo, amplificar el ruido de medición de alta frecuencia. Por lo tanto, la relación Señal a Ruido (SNR) de la serie diferenciada suele ser considerablemente menor que la de la serie original. La elección entre ajustar un polinomio o diferenciar dependerá de la naturaleza del proceso físico bajo estudio.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Ergodicidad}
+
+Para los procesos estacionarios, el segundo requerimiento matemático sobre la serie de tiempo surge del hecho de que, en la práctica, trabajamos con un único registro de datos. 
+
+Esencialmente, los datos se obtienen a lo largo del tiempo (o del espacio/frecuencia), mientras que las propiedades estadísticas teóricas se definen en el espacio de resultados posibles en cualquier instante dado. La estipulación básica es que las estimaciones calculadas a partir de promedios temporales deben servir como representantes adecuados de las propiedades estadísticas teóricas.
+
+\begin{definition}[Ergodicidad]
+Un proceso estacionario se denomina \textit{ergódico} si el promedio calculado a lo largo del tiempo sobre una única realización sirve como un representante matemáticamente válido del verdadero valor teórico cuando el número de observaciones $N \to \infty$.
+\end{definition}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\linewidth]{images/ergodicity_schematic.png}
+    \caption{Esquema ilustrando la diferencia entre el promedio de ensamble (vertical) y el promedio temporal (horizontal).}
+    \label{fig:ergodicidad}
+\end{figure}
+
+Para visualizar esta idea (Figura \ref{fig:ergodicidad}), imagine que congelamos el tiempo de observación en un instante $t_0$. El promedio del ensamble es el promedio de todas las posibilidades (realizaciones) que podrían existir exactamente en $t_0$. Por otro lado, si congelamos una realización específica y calculamos el promedio de todas las observaciones a lo largo del tiempo de esa trayectoria, obtenemos el promedio temporal. El proceso es ergódico si este promedio temporal es igual al promedio del ensamble.
+
+\paragraph{Aclaraciones fundamentales}
+Es crucial tener presentes las siguientes observaciones respecto a la ergodicidad y la estacionariedad:
+
+\begin{itemize}
+    \item La ergodicidad a menudo se confunde con la estacionariedad, pero son conceptos radicalmente diferentes. La estacionariedad garantiza la invarianza de los modelos estadísticos con respecto al tiempo, mientras que la ergodicidad \textit{autoriza} al analista a inferir esos modelos trabajando con un único registro de datos.
+    \item La estacionariedad garantiza que el promedio del ensamble sea invariante a la elección del instante $t_0$. Solo cuando esto está garantizado, surge la pregunta de si un registro único ofrece una estimación adecuada de dicho promedio. Por lo tanto, la noción de ergodicidad solo entra en escena cuando el proceso ya es estacionario.
+    \item Una interpretación intuitiva de un proceso ergódico es que, dado suficiente tiempo, una sola trayectoria del proceso habrá revelado o explorado casi todas las posibilidades estadísticas que existen en cualquier instante de tiempo (sin importar cuál fue su punto de partida).
+    \item De manera muy importante, la ergodicidad es usualmente más una característica del procedimiento de experimentación y menos del proceso subyacente. Por ejemplo, un sensor mal diseñado o atascado no producirá mediciones que sean representativas de todas las lecturas posibles. La estacionariedad, por otro lado, es en gran medida una característica física intrínseca del proceso.
+\end{itemize}
+
+Aunque existen condiciones teóricas rigurosas para la ergodicidad, en nuestro caso tienen un uso limitado. Sin embargo, la ergodicidad se asume y se intenta garantizar mediante una experimentación cuidadosa, particularmente a través de una selección y configuración adecuada de los sensores y la instrumentación.
+
+Concluimos este capítulo con una breve discusión sobre el Análisis de Series de Tiempo (TSA, por sus siglas en inglés), el cual es el antecedente histórico y una parte integral de la Identificación de Sistemas.
+
+\section{Análisis de Series de Tiempo}
+
+Tradicionalmente, el análisis de series de tiempo se refiere al análisis de señales y procesos aleatorios que pueden o no estar influenciados por factores externos (exógenos). Históricamente, el enfoque se centraba en el modelado de procesos aleatorios univariados y lineales. Gradualmente, el campo ha evolucionado para incluir procesos multivariados y no lineales; no meramente en el contexto del modelado, sino también en tareas de clasificación, reconocimiento de patrones, predicción financiera y diagnóstico de fallas.
+
+Con la tecnología de medición incursionando en todos los campos imaginables, el alcance de las aplicaciones del procesamiento de señales aleatorias solo puede seguir expandiéndose. Central a todas estas aplicaciones es el problema de la predicción.
+
+El modelado tradicional de series de tiempo aborda la predicción de un proceso aleatorio utilizando su propio pasado o imaginando que el proceso es impulsado por entradas ficticias (ruido blanco). La identificación de sistemas es, esencialmente, el modelado de series de tiempo con la inclusión explícita de variables manipulables exógenas.
+
+Por lo tanto, la gran mayoría de la teoría (teoría de predicción y estimación) y la terminología de modelado en la identificación de sistemas se derivan directamente del análisis de series de tiempo. Es por esta razón que una base sólida en el procesamiento de señales aleatorias es el requisito indispensable para obtener maestría en la identificación de sistemas.

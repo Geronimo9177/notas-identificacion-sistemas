@@ -1,0 +1,612 @@
+\chapter{Funciones de Correlación}
+
+Uno de los problemas más interesantes en el análisis de series de tiempo es el de la predicción. El planteamiento del problema es el siguiente:
+
+\begin{quote}
+    Dadas observaciones del proceso aleatorio hasta el instante \( k \),
+    \[
+    \{ \cdots, v[k - 2], v[k - 1], v[k] \}
+    \]
+    predecir \( v[k + 1], v[k + 2], \ldots \).
+\end{quote}
+
+El objetivo de modelar procesos aleatorios es construir descripciones matemáticas del proceso a partir de observaciones.
+
+Un primer paso en la predicción es, por lo tanto, desarrollar una medida de cuán predecible es una serie. Para procesos aleatorios lineales, la medida natural es la función de correlación, debido a su excelente capacidad para detectar relaciones lineales. La idea consiste en calcular la correlación entre una observación, por ejemplo \( v[k] \), y cada una de las observaciones pasadas \( v[k - 1], v[k - 2], \ldots \). Si al menos una de las observaciones pasadas está correlacionada con \( v[k] \), entonces podemos explotar esta correlación para predecir \( v[k + l] \), con \( l > 0 \). Estas ideas motivan la definición de la función de auto-covarianza (o auto-correlación).
+
+\section{Función de Auto-Covarianza (ACVF)}
+
+La función de auto-covarianza (ACVF, por sus siglas en inglés) mide el grado de dependencia lineal entre dos muestras de una serie, \( v[k_1] \) y \( v[k_2] \), y se define como su covarianza:
+
+\begin{equation}
+\sigma_{vv}[k_1, k_2] = \mathbb{E} \left[ (v[k_1] - \mu_{k_1})(v[k_2] - \mu_{k_2}) \right]
+\end{equation}
+
+donde \( \mu_{k_i} \) es la media del proceso en el instante \( k_i \).
+
+Para procesos estacionarios, la media permanece invariante y la función de auto-covarianza depende únicamente de la distancia entre los instantes de muestreo, \( l = k_1 - k_2 \). Es decir, la función de auto-covarianza de un proceso estacionario es únicamente función del retardo \( l \) entre dos muestras:
+
+\begin{equation} \label{eq:ACVF_s}
+\sigma_{vv}[l] = \mathbb{E} \left[ (v[k] - \mu_v)(v[k - l] - \mu_v) \right]
+\end{equation}
+
+donde \( \mu_v = \mathbb{E}[v[k]] \) es la media del proceso estacionario.
+
+La estacionariedad implica que \( v[k] \) influye en una observación futura \( v[k + l] \) de la misma manera que \( v[k - l] \) influye en \( v[k] \).
+
+\paragraph{Estimación de la función de auto-covarianza}
+
+En la práctica, solo se dispone de una serie finita de observaciones. Por lo tanto, la auto-covarianza se estima mediante:
+
+\begin{equation}
+\hat{\sigma}_{vv}[l] = \frac{1}{N} \sum_{k=l}^{N-1} (v[k] - \bar{v})(v[k - l] - \bar{v}), \quad l \geq 0
+\end{equation}
+
+donde \( \bar{v} \) es el promedio de las muestras observadas.
+
+\paragraph{Propiedades de la ACVF}
+
+Dado que la ACVF está basada en la covarianza, hereda todas sus propiedades. Algunas propiedades útiles son:
+
+\begin{itemize}
+    \item[i.] La ACVF mide únicamente la dependencia lineal entre \( v[k] \) y \( v[k - l] \). Si \( \sigma_{vv}[l] = 0 \), esto indica que no existe correlación lineal, pero no descarta la posibilidad de una relación no lineal.
+    
+    \item[ii.] Es una medida simétrica, es decir:
+    \begin{equation*}
+        \sigma_{vv}[l] = \sigma_{vv}[-l]
+    \end{equation*}
+
+    \item[iii.] Al igual que la covarianza, la ACVF se ve afectada por variables de confusión, es decir, \( \sigma_{vv}[l] \) incluye los efectos de otras variables (y observaciones) que influyen tanto en \( v[k] \) como en \( v[k - l] \). En otras palabras, la ACVF no puede distinguir entre correlaciones directas e indirectas; mide la correlación total.
+
+    \item[iv.] El valor de la ACVF no está acotado y depende de las unidades de \( v[k] \).
+\end{itemize}
+
+Esta última propiedad motiva la necesidad de una medida normalizada, muy similar a la normalización de la covarianza, lo cual da lugar a la función de correlación.
+
+\section{Función de Auto-Correlación (ACF)}
+
+Trazando un paralelo con la definición clásica de correlación, se introduce la función de auto-correlación (ACF, por sus siglas en inglés), la cual normaliza la función de auto-covarianza:
+
+\begin{equation}
+\rho_{vv}[l] = \frac{\sigma_{vv}[l]}{\sigma_{vv}[0]}
+\end{equation}
+
+\paragraph{Estimación de la función de auto-correlación}
+ 
+
+A partir de los datos disponibles, la ACF se estima normalizando la auto-covarianza muestral:
+
+\begin{equation}
+\hat{\rho}_{vv}[l] = \frac{\hat{\sigma}_{vv}[l]}{\hat{\sigma}_{vv}[0]}
+\end{equation}
+
+donde \( \hat{\sigma}_{vv}[l] \) es el estimador definido previamente.
+
+\paragraph{Propiedades de la ACF} 
+
+La ACF hereda todas las características de la correlación. A continuación, se enumeran algunas de sus propiedades clave:
+
+\begin{itemize}
+    \item[i.] El valor máximo de la ACF es 1 y ocurre en el retardo $l = 0$. Esencialmente, cualquier muestra está perfectamente correlacionada consigo misma.
+
+    \item[ii.] La ACF está acotada:
+    \begin{equation*}
+        -1 \leq \rho_{vv}[l] \leq 1
+    \end{equation*}
+    con la igualdad ocurriendo si y solo si \( v[k] = \alpha v[k - l] \), con \( \alpha \in \mathbb{R} \); es decir, cuando el proceso es perfectamente predecible de manera lineal.
+
+    \item[iii.] La ACF es invariante a la elección de unidades de \( v[k] \).
+\end{itemize}
+
+La Figura \ref{fig:ACF_four_examples} muestra las estimaciones de la ACF de las cuatro señales aleatorias de ejemplo que se presentaron en la Figura \ref{fig:examples_random_signals}. Note que la distancia entre dos retardos es igual a la duración de un intervalo de muestreo. Así, en la Figura \ref{fig:ACF_four_examples}(a), un retardo corresponde a un segundo, mientras que en la Figura \ref{fig:ACF_four_examples}(b), un retardo equivale a una hora. Para la serie del ECG, un retardo corresponde a 0.001 segundos, mientras que para el índice bursátil, cada retardo representa un día hábil.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{images/acf_random_signals.eps}
+    \caption{Estimaciones de la Función de Auto-Correlación (ACF) para las cuatro señales aleatorias de ejemplo.}
+    \label{fig:ACF_four_examples}
+\end{figure}
+
+El máximo retardo hasta el cual la ACF permanece significativa se denomina la \textit{memoria} del proceso. Los procesos estacionarios tienen una memoria finita en el sentido de que el efecto de las condiciones del proceso en $v[k]$ desaparece después de un número finito de retardos, mientras que los procesos no estacionarios tienen memoria infinita: el efecto de las condiciones iniciales se notan incluso en tiempos muy posteriores.
+
+Cabe resaltar que, aunque el estimador de la ACF supone que el proceso es estacionario, cuando se aplica a un proceso no estacionario (especialmente del tipo integrador) las estimaciones decaen muy lentamente. Esta característica es útil para detectar no estacionaridades.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Interpretación de la ACF en la Predicción}
+
+La motivación principal para introducir la ACVF y la ACF proviene del problema de la predicción. Por lo tanto, resulta sumamente útil interpretar estas medidas en dicho contexto.
+
+\begin{examplebox}[Ejemplo: El rol de la ACF en los pronósticos] \label{ex:acf_forecast}
+Considere el pronóstico de una serie $v[k]$ en un instante futuro $k+l$, dada únicamente la información en el instante actual $k$, utilizando un modelo lineal simple:
+\begin{equation} \label{eq:simple_predictor}
+\hat{v}[k + l | v[k]] = \alpha v[k]
+\end{equation}
+donde $\hat{v}$ denota la predicción de la variable y la notación $\hat{v}[k + l | v[k]]$ debe leerse como ``la predicción de $v[k+l]$ dado $v[k]$''.
+
+Sin pérdida de generalidad, asumimos que la serie tiene media cero. Un criterio clásico es elegir el parámetro $\alpha$ de modo que minimice el error cuadrático medio de predicción:
+\begin{equation*}
+\min_{\alpha} \mathbb{E} \left[ (v[k+l] - \hat{v}[k+l|v[k]])^2 \right] = \min_{\alpha} \mathbb{E} \left[ (v[k+l] - \alpha v[k])^2 \right]
+\end{equation*}
+
+La estimación óptima se obtiene derivando $J$ respecto a $\alpha$ e igualando a cero:
+\begin{align*}
+\frac{dJ}{d\alpha} &= -2\mathbb{E}[v[k+l]v[k]] + 2\alpha\mathbb{E}[v^2[k]] = 0 \\
+\implies \alpha &= \frac{\mathbb{E}[v[k+l]v[k]]}{\mathbb{E}[v^2[k]]}
+\end{align*}
+
+Dado que la serie tiene media cero, los valores esperados corresponden exactamente a la auto-covarianza con un retardo $l$ ($\sigma_{vv}[l]$) y a la varianza de la señal ($\sigma_{vv}[0]$):
+
+\begin{equation*}
+\alpha^* = \frac{\sigma_{vv}[l]}{\sigma_{vv}[0]} = \rho_{vv}[l]
+\end{equation*}
+
+Es decir, el coeficiente óptimo para este predictor lineal de $l$ pasos hacia adelante es exactamente la ACF del proceso en el retardo $l$.
+\end{examplebox}
+
+El siguiente ejemplo destaca aún más el rol de la auto-covarianza en la estimación de modelos lineales de series de tiempo, un tema que será central en capítulos posteriores.
+
+\begin{examplebox}[Ejemplo: Mejor predictor lineal para un proceso AR(2)] \label{ex:ar2_predictor}
+Determine el predictor lineal óptimo (mínimo error cuadrático medio) para un proceso auto-regresivo de segundo orden:
+\begin{equation} \label{eq:ar2_model}
+\hat{v}[k] = \phi_{1} v[k-1] + \phi_{2} v[k-2]
+\end{equation}
+
+\textbf{Solución:} La solución se obtiene minimizando la función de costo $J(\phi_1, \phi_2) = \mathbb{E}[(v[k] - \hat{v}[k])^2]$ con respecto a los parámetros. Al derivar e igualar a cero, obtenemos el siguiente sistema:
+\begin{align*}
+\frac{\partial J}{\partial \phi_1} &= -2\mathbb{E}[v[k]v[k-1]] + 2\phi_1\mathbb{E}[v^2[k-1]] + 2\phi_2\mathbb{E}[v[k-1]v[k-2]] = 0 \\
+\frac{\partial J}{\partial \phi_2} &= -2\mathbb{E}[v[k]v[k-2]] + 2\phi_2\mathbb{E}[v^2[k-2]] + 2\phi_1\mathbb{E}[v[k-1]v[k-2]] = 0
+\end{align*}
+
+Asumiendo que el proceso es estacionario y de media cero, los valores esperados son, por definición, las auto-covarianzas. Reescribiendo el sistema:
+\begin{align*}
+\phi_1 \sigma_{vv}[0] + \phi_2 \sigma_{vv}[1] &= \sigma_{vv}[1] \\
+\phi_1 \sigma_{vv}[1] + \phi_2 \sigma_{vv}[0] &= \sigma_{vv}[2]
+\end{align*}
+
+Lo cual se puede expresar de forma matricial compacta como:
+\begin{equation*}
+\begin{bmatrix}
+\sigma_{vv}[0] & \sigma_{vv}[1] \\
+\sigma_{vv}[1] & \sigma_{vv}[0]
+\end{bmatrix}
+\begin{bmatrix}
+\phi_1 \\
+\phi_2
+\end{bmatrix}
+=
+\begin{bmatrix}
+\sigma_{vv}[1] \\
+\sigma_{vv}[2]
+\end{bmatrix}
+\end{equation*}
+
+De este modo, los valores óptimos de los coeficientes del modelo son funciones exclusivas de las auto-covarianzas en los retardos $l = 0, 1, 2$. En general, las ACVF hasta el retardo $L$ gobiernan por completo el predictor óptimo de orden $L$.
+\end{examplebox}
+
+Este último ejercicio ofrece una observación profunda: los parámetros del modelo predictivo no están determinados directamente por los valores de la señal, sino por sus \textit{propiedades estadísticas}. De hecho, el sistema matricial deducido en el ejemplo es un caso especial de las famosas \textit{Ecuaciones de Yule-Walker}, uno de los primeros y más importantes métodos desarrollados para estimar coeficientes de modelos auto-regresivos.
+
+% \subsection{Definida No Negativa}
+
+% A partir de la discusión y los ejemplos anteriores, queda claro que la ACVF juega un rol crítico en la estimación de modelos. En general, los métodos para desarrollar modelos de series de tiempo implican, explícita o implícitamente, un mapeo inverso desde la ACF estimada hacia los parámetros del modelo. 
+
+% Por lo tanto, es vital garantizar que este mapeo produzca modelos matemáticamente correctos y con sentido físico. Esto plantea una pregunta fundamental: \textit{¿Cualquier función simétrica califica para ser la ACVF de un proceso aleatorio estacionario?} La respuesta es no.
+
+% El resultado principal establece que solo las funciones simétricas que son \textit{definidas no negativas} califican para ser la ACVF de un proceso estacionario.
+
+% \begin{definition}
+% Una secuencia $\gamma[\cdot]$ se denomina definida no negativa si satisface:
+% \begin{equation}
+% \sum_{i=1}^{n} \sum_{j=1}^{n} a_i \gamma[|i - j|] a_j \geq 0
+% \end{equation}
+% para todo $a_i, a_j \in \mathbb{R}$ y $n > 0$.
+% \end{definition}
+
+% Esta condición garantiza matemáticamente que, sin importar qué combinación lineal de muestras tomemos para construir un modelo, la varianza resultante de esa combinación siempre será un valor positivo o cero (ya que la varianza negativa no existe en el mundo físico). 
+
+\section{El Proceso de Ruido Blanco}
+
+A partir de nuestra discusión, sabemos que la ACVF se utiliza para probar la predictibilidad de una señal. Para formalizar esta prueba, resulta útil construir un proceso matemático que sea \textit{impredecible} (en un sentido lineal). 
+
+Por definición, la ACVF de un proceso así debería ser cero en todos los retardos $l \neq 0$; es decir, ninguna observación debe estar correlacionada con otra. Este proceso idealizado es el famoso proceso de ruido blanco.
+
+\begin{definition}[Proceso de Ruido Blanco] \label{def:white_noise}
+El proceso de ruido blanco (WN, por sus siglas en inglés), denotado convencionalmente por $e[k]$, es un proceso aleatorio incorrelacionado, con varianza finita ($\sigma_e^2 < \infty$), cuya función de auto-correlación teórica está dada por:
+\begin{equation} \label{eq:wn_acf}
+\rho_{ee}[l] = 
+\begin{cases} 
+1 & \text{si } l = 0 \\ 
+0 & \text{si } l \neq 0 
+\end{cases}
+\end{equation}
+\end{definition}
+
+Observe que el proceso WN es estacionario y está caracterizado exclusivamente por su ACF. Además, la definición no impone ninguna restricción sobre su distribución de probabilidad. Por lo tanto, se puede tener un Ruido Blanco Gaussiano (GWN), un Ruido Blanco Uniforme (UWN), entre otros. El GWN es el más utilizado en la práctica debido a que queda completamente caracterizado por sus propiedades de segundo orden y por las conveniencias matemáticas del Teorema del Límite Central.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\linewidth]{images/ACF_white.eps}
+    \caption{Función de Auto-Correlación (ACF) teórica de un proceso de ruido blanco. Su forma es idéntica a la de un impulso discreto.}
+    \label{fig:acf_white_noise}
+\end{figure}
+
+\paragraph{Interpretación y uso del Ruido Blanco}
+
+El proceso WN puede imaginarse como una secuencia de ``shocks'' totalmente impredecibles. Su ACF tiene una forma de impulso, como se muestra en la Figura \ref{fig:acf_white_noise}. Para cualquier proceso que contenga un mínimo grado de predictibilidad, su ACF se desviará de esta forma de impulso.
+
+Una interpretación fundamental del ruido blanco es que ninguna cantidad de observaciones pasadas puede mejorar su predicción más allá de su media:
+
+\begin{equation}
+\mathbb{E}[e[k] \, | \, \{e[k - 1], e[k - 2], \dots \}] = \mathbb{E}[e[k]] = \mu_e
+\end{equation}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Whiteness Test}
+
+Una de las aplicaciones más útiles de la función de auto-correlación es determinar si una serie puede considerarse ruido blanco. Esto resulta clave en distintas etapas del modelado: tanto como para verificar si una serie original presenta alguna estructura aprovechable para predicción, como para evaluar si los residuos de un modelo son adecuados.
+
+En la teoría, la ACF del ruido blanco es exactamente cero para $l \neq 0$. Sin embargo, en la práctica, la ACF se estima a partir de un número finito de observaciones. Debido a la varianza inherente del estimador con muestras finitas, los coeficientes estimados $\hat{\rho}_{ee}[l]$ rara vez serán exactamente cero, incluso si el proceso generador es ruido blanco puro.
+
+Para resolver este problema, se recurre a la inferencia estadística. Bajo la hipótesis nula de que la serie es un ruido blanco gaussiano, el estimador de la autocorrelación en cualquier retardo $l \neq 0$ se distribuye asintóticamente como una variable aleatoria normal con media cero y varianza $1/N$. Es decir:
+
+\begin{equation*}
+\hat{\rho}_{ee}[l] \sim \mathcal{N}\left(0, \frac{1}{N} \right)
+\end{equation*}
+
+Esto nos permite construir intervalos de confianza del \( 100(1-\alpha)\% \) mediante:
+
+\begin{equation}
+\left[ -\frac{z_{\alpha/2}}{\sqrt{N}}, \, \frac{z_{\alpha/2}}{\sqrt{N}} \right]
+\end{equation}
+
+donde $z_{\alpha/2}$ es el cuantil de la distribución normal estándar correspondiente al nivel de significancia $\alpha$ deseado. En particular, los niveles de significancia más utilizados son:
+
+\begin{itemize}
+    \item \textbf{Nivel de confianza del 95\%} ($\alpha = 0.05$): Usando $z_{0.025} \approx 1.96$, el intervalo de confianza es: 
+    $\left[ -\frac{1.96}{\sqrt{N}}, \, \frac{1.96}{\sqrt{N}} \right]$.
+    
+    \item \textbf{Nivel de confianza del 99\%} ($\alpha = 0.01$): Usando $z_{0.005} \approx 2.58$, el intervalo de confianza es: 
+    $\left[ -\frac{2.58}{\sqrt{N}}, \, \frac{2.58}{\sqrt{N}} \right]$.
+\end{itemize}
+
+Si los coeficientes de auto-correlación estimados para $l > 0$ se mantienen dentro de estos rangos, puede considerarse que la serie no presenta correlaciones significativas y, por tanto, se comporta como ruido blanco.
+
+\begin{examplebox}[Ejemplo: Whiteness Test utilizando la ACF] \label{whiteness_test}
+
+Supongamos que se tienen $ N = 512 $ observaciones de una serie de tiempo y se desea evaluar si esta presenta alguna estructura aprovechable o, por el contrario, puede considerarse ruido blanco. Para ello, se estima la función de auto-correlación hasta un retardo máximo de 20 y se superpone el intervalo de confianza al 95\%, dado por:
+
+\begin{equation}
+\left[ -\frac{1.96}{\sqrt{512}}, \, \frac{1.96}{\sqrt{512}} \right] \approx [-0.0865, 0.0865]
+\end{equation}
+
+La Figura \ref{fig:white_noise_test} compara dos señales: una correlacionada y otra generada como ruido blanco puro. En ambos casos se muestra la serie temporal (paneles izquierdos) y su ACF estimada (paneles derechos) junto con las bandas de confianza. Como puede observarse, en la serie correlacionada los coeficientes de auto-correlación en los primeros retardos superan los límites del intervalo, lo cual sugiere la presencia de correlación. En cambio, en la señal de ruido blanco, todos los coeficientes se mantienen dentro del rango esperado, lo que confirma su falta de estructura temporal.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/whitetest.eps}
+    \caption{Whiteness test: comparación entre una serie correlacionada (arriba) y ruido blanco (abajo). Las columnas muestran la serie de tiempo (izquierda) y su ACF con bandas de confianza al 95\% (derecha).}
+    \label{fig:white_noise_test}
+\end{figure}
+
+\end{examplebox}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Funciones de Covarianza Cruzada (CCVF) y Correlación Cruzada (CCF)}
+
+La función de covarianza cruzada (CCVF, por sus siglas en inglés) es una generalización de la ACVF para dos series. Esta mide la dependencia lineal entre dos procesos aleatorios en instantes de tiempo distintos.
+
+La CCVF entre dos procesos aleatorios \( y[k] \) y \( v[k] \) se define como:
+\begin{equation}
+\sigma_{yv}[k, l] = \operatorname{cov}(y[k], v[k - l]) = \mathbb{E}[(y[k] - \mu_{y[k]})(v[k - l] - \mu_{v[k-l]})]
+\end{equation}
+
+Para procesos estacionarios, la media es constante, y la CCVF depende únicamente del retardo \( l \):
+\begin{equation}
+\sigma_{yv}[l] = \mathbb{E}[(y[k] - \mu_y)(v[k - l] - \mu_v)]
+\end{equation}
+
+\paragraph{Estimación de la función de covarianza cruzada}
+
+
+Dado un conjunto finito de datos de longitud \( N \), la CCVF puede estimarse mediante:
+
+\begin{equation}
+\hat{\sigma}_{yv}[l] = \frac{1}{N} \sum_{k=l}^{N-1} (y[k] - \bar{y})(v[k - l] - \bar{v}), \quad l \geq 0
+\end{equation}
+
+Al igual que ocurre con la covarianza o la ACVF, la CCVF es sensible a la elección de unidades para \( y[k] \) y \( v[k] \). Por ello, se emplea una versión normalizada conocida como la función de correlación cruzada (CCF, por sus siglas en inglés):
+
+\begin{equation}
+\rho_{yv}[l] = \frac{\sigma_{yv}[l]}{\sqrt{\sigma_{yy}[0] \sigma_{vv}[0]}}
+\end{equation}
+
+\paragraph{Estimación de la función de correlación cruzada}
+ 
+
+La CCF se estima a partir de datos finitos como:
+
+\begin{equation}
+\hat{\rho}_{yv}[l] = \frac{\hat{\sigma}_{yv}[l]}{\sqrt{\hat{\sigma}_{yy}[0] \hat{\sigma}_{vv}[0]}}
+\end{equation}
+
+De esta definición se sigue que los valores de la CCF están acotados:
+
+\begin{equation*}
+|\rho_{yv}[l]| \leq 1 \quad \forall l
+\end{equation*}
+
+Una diferencia importante con respecto a la ACF es que la CCF no es simétrica. De hecho, se cumple que:
+\begin{equation*}
+\rho_{yv}[l] \neq \rho_{yv}[-l], \quad \rho_{yv}[l] = \rho_{vy}[-l]
+\end{equation*}
+
+\paragraph{Nota sobre convenciones}
+Algunos textos y paquetes de software utilizan una definición alternativa de la CCVF:
+
+\begin{equation}
+\tilde{\sigma}_{yv}[l] = \mathbb{E}[(y[k + l] - \mu_y)(v[k] - \mu_v)]
+\end{equation}
+
+Esta convención no altera las propiedades teóricas, pero sí afecta la interpretación: ambas definiciones son imágenes especulares entre sí, es decir,
+
+\begin{equation*}
+\tilde{\sigma}_{yv}[-l] = \sigma_{yv}[l]
+\end{equation*}
+
+\paragraph{Propiedades y Usos de la CCF}
+ 
+
+La CCF posee varias propiedades útiles que la convierten en una herramienta muy valiosa para la identificación de sistemas y el análisis de datos:
+
+\begin{itemize}
+    \item[i.] Es asimétrica. Es decir, no se puede esperar que el futuro de \( v[k] \) influya en \( y[k] \) de la misma forma que lo hace su pasado. Por ejemplo, si \( v[k] \) es la entrada y \( y[k] \) la salida de un proceso causal, entonces \( v[k + l] \) no tiene ninguna influencia sobre \( y[k] \) para todo \( l > 0 \).
+
+    \item[ii.] Esta propiedad de asimetría es útil en la estimación del retardo en un sistema lineal e invariante en el tiempo.
+
+    \begin{examplebox}[Ejemplo: Uso de la CCF para estimar retardos] \label{ex:ccf_delay}
+    Considere la medición de un sistema de ganancia pura con retardo:
+    \begin{equation*}
+    y[k] = A u[k - D] + v[k]
+    \end{equation*}
+    donde $v[k]$ representa el ruido de medición. Sin pérdida de generalidad, asuma que tanto la entrada $u[k]$ como el ruido $v[k]$ son señales de media cero y que están incorrelacionadas entre sí (una suposición razonable en condiciones de lazo abierto).
+    
+    Un examen visual directo de la gráfica de entrada-salida no revelará fácilmente el retardo $D$ debido a la presencia del ruido $v[k]$. En su lugar, el método basado en la correlación es altamente efectivo. Calculando la CCVF entre la salida y la entrada:
+    \begin{align*}
+    \sigma_{yu}[l] &= \mathbb{E}[y[k]u[k - l]] \\
+    &= A\mathbb{E}[u[k - D]u[k - l]] + \mathbb{E}[v[k]u[k - l]] \\
+    &= A\sigma_{uu}[l - D] + \sigma_{vu}[l]
+    \end{align*}
+    Dado que el ruido y la entrada están incorrelacionados, $\sigma_{vu}[l] = 0$, resultando en:
+    \begin{equation*}
+    \sigma_{yu}[l] = A\sigma_{uu}[l - D]
+    \end{equation*}
+    
+    Reescribiendo este resultado en términos de la correlación cruzada:
+    \begin{equation*}
+    \rho_{yu}[l] = \frac{A\sigma_{uu}[l - D]}{\sqrt{(A^2 \sigma_u^2 + \sigma_v^2)\sigma_u^2}} = 
+    \frac{A\sigma_{uu}[l - D]}{\sqrt{A^2\sigma_u^4 \left( 1 + \frac{\sigma_v^2}{A^2\sigma_u^2} \right) }} = \frac{\rho_{uu}[l - D]}{\sqrt{1 + \frac{\sigma_v^2}{A^2 \sigma_u^2}}}
+    \end{equation*}
+    
+    Dado que la auto-correlación de la entrada $\rho_{uu}[l - D]$ alcanza su valor máximo absoluto de 1 exactamente cuando su argumento es cero (es decir, cuando $l = D$), el retardo del sistema es simplemente el retardo $l$ en el cual la CCF empírica $\rho_{yu}[l]$ alcanza su pico máximo.
+
+    Para ilustrar esto, se simuló el sistema con una ganancia $A = 5$, un retardo verdadero $D = 4$, y $N = 1000$ observaciones. En la Figura \ref{fig:ccf_delay_plots} se muestran las gráficas de correlación cruzada estimadas a partir de dos entradas diferentes: una señal de ruido blanco (GWN) y una señal proveniente de un proceso AR(1) definido por $u[k] = -0.5u[k-1] + e[k]$.
+
+    \begin{figure}[H]
+        \centering
+        \begin{subfigure}{0.48\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/ccf_white_noise.eps}
+            \caption{Caso con entrada de ruido blanco}
+            \label{fig:ccf_wn}
+        \end{subfigure}
+        \hfill
+        \begin{subfigure}{0.48\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/ccf_ar1.eps}
+            \caption{Caso con entrada AR(1)}
+            \label{fig:ccf_ar1}
+        \end{subfigure}
+        \caption{Gráficas de la CCF para la estimación de retardo ($D=4$). Las líneas rojas punteadas indican los límites de confianza estadística del 95\%.}
+        \label{fig:ccf_delay_plots}
+    \end{figure}
+    
+    En ambos casos, la CCF empírica alcanza su pico máximo indiscutible en el retardo $l = 4$, revelando el verdadero retardo del sistema a pesar de la presencia del ruido. Observe cómo en el panel (b), la CCF exhibe un ``ensanchamiento'' alrededor del pico; esto es una consecuencia directa de la auto-correlación inherente de la entrada AR(1) que se propaga a la covarianza cruzada, tal como lo establece la ecuación teórica derivada.
+    
+    \paragraph{Nota práctica sobre la Estacionariedad y el Régimen Transitorio}
+    Es importante hacer una aclaración conceptual respecto a este experimento. En las demostraciones matemáticas teóricas (donde utilizamos el operador de esperanza $\mathbb{E}[\cdot]$), asumimos implícitamente que el sistema se encuentra en estado estacionario continuo; es decir, que lleva funcionando un tiempo infinito.
+
+    Sin embargo, en la realidad física y en la simulación computacional, el sistema arranca en $k=0$. Durante los primeros $D$ instantes (el régimen transitorio), la señal de entrada aún no ha impactado la salida, por lo que la salida está compuesta únicamente por el ruido $v[k]$. En este breve lapso, la varianza de la salida es distinta a la del resto del proceso, lo cual viola estrictamente la condición de estacionariedad débil requerida. Para asegurar que el cálculo computacional de la CCF sea rigurosamente válido y coincida de manera perfecta con la teoría, es una práctica estándar en el preprocesamiento de datos descartar este transitorio inicial (las primeras $D$ muestras) antes de aplicar el estimador, o en su defecto, garantizar que el tamaño de la muestra total $N$ sea lo suficientemente grande ($N \gg D$) como para que el efecto del transitorio se diluya por completo en el promedio de la estimación.
+    \end{examplebox}
+    
+
+    \item[iii.] En un sistema lineal e invariante en el tiempo, la CCVF entre la salida y la entrada de un proceso aleatorio es igual a la ACVF de la entrada filtrada por el sistema \( \tilde{H}(z^{-1}) \) que genera la salida:
+    \begin{equation}
+    \sigma_{yv}[l] = \sum_{n=0}^{\infty} \tilde{h}[n] \sigma_{vv}[l - n] = \tilde{H}(z^{-1}) \sigma_{vv}[l]
+    \end{equation}
+    Este resultado encuentra múltiples aplicaciones, incluyendo la estimación de la respuesta al impulso (ver Capítulo 20 \textcolor{red}{Tangirala}).
+\end{itemize}
+
+Al utilizar las funciones de correlación, como la auto-correlación (ACF) o la correlación cruzada (CCF), siempre debe tenerse en cuenta un hecho crítico: estas métricas sufren de \textit{confusión} (\textit{confounding}).
+
+Tal como se discutió en el Capítulo \ref{partial_correlation}, la confusión ocurre cuando una correlación observada no es producto de una dependencia matemática directa, sino del efecto de variables externas o intermedias. El remedio matemático clásico para filtrar estos efectos de confusión es la correlación parcial. A continuación, extenderemos esta idea al caso de las series temporales.
+
+Como ejemplo motivacional consideremos el proceso AR(1) descrito por una ecuación en diferencias de primer orden:
+
+\begin{equation}
+v[k] = d_1 v[k - 1] + e[k]
+\end{equation}
+
+donde \( e[k] \) es una perturbación aleatoria (ruido blanco). De esta ecuación se observa que \( v[k] \) depende directamente solo de \( v[k - 1] \). Sin embargo, si desarrollamos la ecuación de forma recursiva, obtenemos:
+
+\begin{align}
+v[k] &= d_1 (d_1 v[k - 2] + e[k - 1]) + e[k] \\
+     &= d_1^2 v[k - 2] + d_1 e[k - 1] + e[k]
+\end{align}
+
+Esto indica que \( v[k - 2] \) afecta a \( v[k] \) de manera indirecta a través de \( v[k - 1] \). Por tanto, la ACF, al medir la correlación total, refleja tanto este efecto directo como el efecto indirecto. Una ilustración de este fenómeno se presenta en la Figura~\ref{fig:pathways}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\linewidth]{images/pathway.png}
+    \caption{Vías de influencia directa e indirecta entre observaciones de un proceso en diferencias.}
+    \label{fig:pathways}
+\end{figure}
+
+Para abordar este problema y capturar únicamente las dependencias directas entre observaciones separadas por varios retardos, se introduce la función de auto-correlación parcial (PACF), que se describe a continuación.
+
+\section{Función de Auto-Correlación Parcial (PACF)}
+
+La función de auto-correlación parcial (PACF, por sus siglas en inglés) se introduce como una herramienta para medir la correlación directa entre dos observaciones \( v[k] \) y \( v[k - l] \), eliminando el efecto de variables intermedias. A diferencia de la ACF, que captura tanto las relaciones directas como las indirectas, la PACF se enfoca exclusivamente en las relaciones directas.
+
+De forma general, la PACF en el retardo \( l \), denotada por \( \phi_{vv}[l] \), se define como la correlación entre \( v[k] \) y \( v[k - l] \), condicionada a las variables de confusión:
+
+\begin{equation}
+\phi_{vv}[l] = 
+\begin{cases}
+\rho_{vv}[l], & |l| = 1 \\
+\text{corr}(v[k], v[k - l] \mid \mathbf{z}), & |l| > 1 
+\end{cases}
+\end{equation}
+
+donde el conjunto de variables de confusión está dado por:
+\[
+\mathbf{z} = \{v[k - 1], v[k - 2], \dots, v[k - l + 1]\}
+\]
+
+Este conjunto representa las observaciones intermedias entre \( v[k] \) y \( v[k - l] \) que podrían inducir una correlación indirecta. Al condicionar la correlación sobre \( \mathbf{z} \), se aísla el efecto directo entre \( v[k] \) y \( v[k - l] \).
+
+Para \( l = 1 \), no existen variables intermedias que puedan generar confusión, por lo que la PACF coincide con la ACF en ese retardo:
+\[
+\phi_{vv}[1] = \rho_{vv}[1]
+\]
+
+En términos prácticos, si \( \phi_{vv}[l] = 0 \) para cierto retardo \( l = l_0 \), se concluye que \( v[k - l_0] \) no tiene una influencia directa sobre \( v[k] \).
+
+\paragraph{Cálculo de la PACF}
+
+El procedimiento computacional se deriva directamente del de correlación parcial del Capítulo \ref{partial_correlation}:
+
+\begin{enumerate}
+    \item Obtenga los mejores predictores para $v[k]$ y $v[k - l]$ utilizando el conjunto de variables intermedias $\mathbf{z}$. Denotamos a los residuos asociados como $\tilde{v}[k]$ y $\tilde{v}[k - l]$, respectivamente:
+    \begin{align*}
+    \tilde{v}[k] &= v[k] - \hat{v}[k \mid z]; \qquad \text{donde } \hat{v}[k \mid z] = \sum_{i=1}^{l-1} \alpha_i v[k - i] \\
+    \tilde{v}[k - l] &= v[k - l] - \hat{v}[k - l \mid z]; \qquad \text{donde } \hat{v}[k - l \mid z] = \sum_{i=1}^{l-1} \beta_i v[k - i]
+    \end{align*}
+    donde los coeficientes $\alpha_i$ y $\beta_i$ son las estimaciones óptimas (por Mínimos Cuadrados) de los respectivos predictores lineales.
+    
+    \item Calcule la PACF en el retardo $|l| > 1$ como la correlación estándar entre estos residuos:
+    \begin{equation}
+    \phi_{vv}[l] = \text{corr}(\tilde{v}[k], \tilde{v}[k - l])
+    \end{equation}
+\end{enumerate}
+
+Este procedimiento computacional se demuestra a continuación sobre un proceso AR(1).
+
+\begin{examplebox}[Ejemplo: Cálculo de la PACF de un proceso AR(1)] \label{ex:pacf_computation}
+Encuentre la PACF de un proceso AR(1) definido por $v[k] = -d_1 v[k - 1] + e[k]$, en los retardos $l = 1$ y $l = 2$.
+
+\textbf{Solución:} Para el primer retardo no hay variables intermedias:
+\begin{equation*}
+\phi_{vv}[1] = \rho_{vv}[1] = -d_1
+\end{equation*}
+
+Para el segundo retardo ($l = 2$), la única variable intermedia es $z = \{v[k - 1]\}$. Aplicando el procedimiento computacional:
+\begin{equation*}
+\phi_{vv}[2] = \text{corr}(v[k] - \alpha_1 v[k - 1], \quad v[k - 2] - \beta_1 v[k - 1])
+\end{equation*}
+donde $\alpha_1$ y $\beta_1$ son las estimaciones de Mínimos Cuadrados. Para calcularlas, notamos que $\hat{v}[k \mid v[k - 1]] = \alpha_1 v[k - 1]$ y que $\hat{v}[k - 2 \mid v[k - 1]] = \beta_1 v[k - 1]$. 
+
+Recordando los resultados del ejemplo de la Sección \ref{ex:acf_forecast}:
+\begin{align*}
+\alpha_1 &= \frac{\sigma_{vv}[1]}{\sigma_{vv}[0]} = \rho_{vv}[1] \\
+\beta_1 &= \frac{\sigma_{vv}[-1]}{\sigma_{vv}[0]} = \rho_{vv}[1] \quad (\text{por simetría de la ACVF})
+\end{align*}
+
+Sustituyendo estos estimadores en la ecuación de la correlación:
+\begin{align*}
+\phi_{vv}[2] &= \frac{\text{cov}(v[k] - \rho_{vv}[1]v[k - 1], \quad v[k - 2] - \rho_{vv}[1]v[k - 1])}{\sqrt{\text{var}(v[k] - \rho_{vv}[1]v[k - 1]) \cdot \text{var}(v[k - 2] - \rho_{vv}[1]v[k - 1])}} \\
+&= \frac{\rho_{vv}[2] - \rho_{vv}[1]^2}{1 - \rho_{vv}[1]^2}
+\end{align*}
+
+Mas adelante se mostrara que la ACF teórica del proceso AR(1) es $\rho_{vv}[l] = (-d_1)^{|l|}$. Por lo tanto, $\rho_{vv}[1]^2 = (-d_1)^2$ y $\rho_{vv}[2] = (-d_1)^2$. Sustituyendo en el numerador de nuestra expresión:
+\begin{equation*}
+\phi_{vv}[2] = \frac{(-d_1)^2 - (-d_1)^2}{1 - (-d_1)^2} = 0
+\end{equation*}
+En una etapa posterior del curso, se demostrará formalmente que $\phi_{vv}[l] = 0$ para todos los retardos $l \geq 2$.
+\end{examplebox}
+
+Algunas observaciones importantes:
+
+\begin{itemize}
+    \item[i.] El cálculo de \( \phi_{vv}[l] \) implica condicionar \( v[k - l] \) usando las variables intermedias \( z = \{v[k - 1], \dots, v[k - l + 1]\} \). Esto requiere una forma de ``predicción'' usando valores futuros, conocida como \textit{backcasting}. Aunque puede parecer artificial, esta técnica es útil para remover los efectos comunes de las variables intermedias.
+
+    \item[ii.] Más allá de su justificación matemática, el \textit{backcasting} tiene aplicaciones prácticas, por ejemplo, en la estimación de observaciones perdidas a partir de muestras futuras.
+
+    \item[iii.] La PACF de un proceso de ruido blanco (WN) es cero en todos los retardos \( l \geq 1 \), al igual que su ACF.
+
+    \item[iv.] La PACF en el retardo \( l = 0 \) no está definida, ya que no tiene sentido calcular la correlación parcial de una variable consigo misma. Sin embargo, por razones visuales, algunas implementaciones gráficas asignan el valor 1 en \( l = 0 \).
+\end{itemize}
+
+\paragraph{Cálculo recursivo de la PACF}
+
+La función de auto-correlación parcial (PACF) se puede calcular utilizando el algoritmo de Durbin-Levinson. Este método proporciona una forma recursiva para obtener los coeficientes \( \phi_{vv}[l] \), que representan la PACF en el retardo \( l \), a partir de los valores de auto-correlación \( \rho_{vv}[\cdot] \).
+
+El procedimiento se resume a continuación:
+
+\begin{enumerate}
+    \item Para \( l = 1 \), se define directamente:
+    \begin{equation}
+        \phi_{vv}[1] = \rho_{vv}[1], \qquad \psi_{1,1} = \phi_{vv}[1]
+    \end{equation}
+    
+    \item Para órdenes \( l \geq 2 \), el coeficiente principal se calcula recursivamente como:
+    \begin{equation}
+        \phi_{vv}[l] = \frac{ \rho_{vv}[l] - \sum_{j = 1}^{l - 1} \psi_{l - 1, j} \cdot \rho_{vv}[l - j] }{ 1 - \sum_{j = 1}^{l - 1} \psi_{l - 1, j} \cdot \rho_{vv}[j] }
+    \end{equation}
+    
+    \item Luego, se actualizan los coeficientes anteriores:
+    \begin{equation}
+        \psi_{l, j} = \psi_{l - 1, j} - \phi_{vv}[l] \cdot \psi_{l - 1, l - j}, \qquad j = 1, \dots, l - 1
+    \end{equation}
+    
+    \item Finalmente, se asigna:
+    \begin{equation}
+        \psi_{l, l} = \phi_{vv}[l]
+    \end{equation}
+\end{enumerate}
+
+
+\begin{examplebox}[Ejemplo: detección de dependencia directa] \label{cap:example-ar1}
+    
+
+Para ilustrar el poder de la PACF para detectar relaciones directas en un proceso, consideremos una señal generada a partir de una ecuación en diferencias de primer orden:
+
+\begin{equation}
+v[k] = 0.8\, v[k-1] + e[k]
+\end{equation}
+
+donde \( e[k] \) es un ruido blanco. Esta ecuación describe un proceso en el que \( v[k] \) depende directamente solo del valor anterior \( v[k-1] \). Sin embargo, al desarrollar recursivamente esta relación, se observa que \( v[k] \) también contiene contribuciones indirectas de muestras más antiguas, como \( v[k-2], v[k-3], \dots \), aunque mediadas por \( v[k-1] \).
+
+Para confirmar este comportamiento, se generó una muestra de este proceso en MATLAB y se calcularon tanto la ACF como la PACF. En la Figura \ref{fig:acf_pacf}, se observa que la ACF presenta una caída exponencial, reflejando tanto la dependencia directa como las indirectas, mientras que la PACF identifica correctamente que solo el primer retardo (\( l = 1 \)) contiene una correlación directa significativa.
+
+Ambas funciones se muestran junto con sus respectivas bandas de confianza al 95\%, que permiten determinar visualmente qué coeficientes son  significativos.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/PACF_example.eps}
+    \caption{Comparación entre la ACF (arriba) y la PACF (abajo) para el proceso \( v[k] = 0.8\, v[k-1] + e[k] \).}
+    \label{fig:acf_pacf}
+\end{figure}
+
+\end{examplebox}
+
+\subsection{Función de Correlación Cruzada Parcial (PCCF)}
+
+La función de correlación cruzada parcial (PCCF, por sus siglas en inglés) se puede definir de manera análoga a la PACF. 
+
+Uno de los propósitos principales al definir una medida parcial cruzada es descontar o aislar los efectos de una tercera variable (o un conjunto de variables de confusión) $z[k]$ al evaluar la correlación direccional entre dos señales distintas, típicamente una variable de salida $y[k]$ y una variable de entrada en un instante pasado $u[k-l]$.
+
+Todas las definiciones teóricas, el procedimiento y las interpretaciones de la PACF se trasladan directamente a la PCCF. Sin embargo, existe una excepción fundamental en esta generalización: al tratar con dos señales distintas y relaciones de causalidad entrada-salida, la PCCF no posee la propiedad de simetría, heredando así la misma naturaleza asimétrica que caracteriza a la CCF ordinaria.
