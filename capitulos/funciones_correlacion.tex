@@ -102,7 +102,7 @@ La Figura \ref{fig:ACF_four_examples} muestra las estimaciones de la ACF de las 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.7\textwidth]{images/acf_random_signals.eps}
+    \includegraphics[width=0.7\textwidth]{images/funciones_correlacion/acf_senales.pdf}
     \caption{Estimaciones de la Función de Auto-Correlación (ACF) para las cuatro señales aleatorias de ejemplo.}
     \label{fig:ACF_four_examples}
 \end{figure}
@@ -225,7 +225,7 @@ Observe que el proceso WN es estacionario y está caracterizado exclusivamente p
 
 \begin{figure}[h]
     \centering
-    \includegraphics[width=0.6\linewidth]{images/ACF_white.eps}
+    \includegraphics[width=0.6\linewidth]{images/funciones_correlacion/acf_ruido_blanco.pdf}
     \caption{Función de Auto-Correlación (ACF) teórica de un proceso de ruido blanco. Su forma es idéntica a la de un impulso discreto.}
     \label{fig:acf_white_noise}
 \end{figure}
@@ -284,7 +284,7 @@ La Figura \ref{fig:white_noise_test} compara dos señales: una correlacionada y 
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\linewidth]{images/whitetest.eps}
+    \includegraphics[width=0.8\linewidth]{images/funciones_correlacion/prueba_blancura.pdf}
     \caption{Whiteness test: comparación entre una serie correlacionada (arriba) y ruido blanco (abajo). Las columnas muestran la serie de tiempo (izquierda) y su ACF con bandas de confianza al 95\% (derecha).}
     \label{fig:white_noise_test}
 \end{figure}
@@ -397,14 +397,14 @@ La CCF posee varias propiedades útiles que la convierten en una herramienta muy
         \centering
         \begin{subfigure}{0.48\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{images/ccf_white_noise.eps}
+            \includegraphics[width=\linewidth]{images/funciones_correlacion/ccf_ruido_blanco.pdf}
             \caption{Caso con entrada de ruido blanco}
             \label{fig:ccf_wn}
         \end{subfigure}
         \hfill
         \begin{subfigure}{0.48\textwidth}
             \centering
-            \includegraphics[width=\linewidth]{images/ccf_ar1.eps}
+            \includegraphics[width=\linewidth]{images/funciones_correlacion/ccf_ar1.pdf}
             \caption{Caso con entrada AR(1)}
             \label{fig:ccf_ar1}
         \end{subfigure}
@@ -449,7 +449,7 @@ Esto indica que \( v[k - 2] \) afecta a \( v[k] \) de manera indirecta a través
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.6\linewidth]{images/pathway.png}
+    \includegraphics[width=0.6\linewidth]{images/funciones_correlacion/pathway.png}
     \caption{Vías de influencia directa e indirecta entre observaciones de un proceso en diferencias.}
     \label{fig:pathways}
 \end{figure}
@@ -596,7 +596,7 @@ Ambas funciones se muestran junto con sus respectivas bandas de confianza al 95\
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{images/PACF_example.eps}
+    \includegraphics[width=0.8\textwidth]{images/funciones_correlacion/acf_pacf_ar1.pdf}
     \caption{Comparación entre la ACF (arriba) y la PACF (abajo) para el proceso \( v[k] = 0.8\, v[k-1] + e[k] \).}
     \label{fig:acf_pacf}
 \end{figure}

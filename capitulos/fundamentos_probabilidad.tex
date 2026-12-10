@@ -139,7 +139,7 @@ En la Figura \ref{fig:dist_comparacion} se ilustra visualmente este contraste. S
 
 \begin{figure}[h]
     \centering
-    \includegraphics[width=\textwidth]{images/distribuciones_probabilidad.eps} % Ajusta el nombre de tu archivo
+    \includegraphics[width=\textwidth]{images/fundamentos_probabilidad/distribuciones_cdf.pdf}
     \caption{Comparación entre distribuciones de probabilidad continuas y discretas. Fila superior: Funciones de Densidad de Probabilidad (PDF) y Funciones de Masa (PMF). Fila inferior: Funciones de Distribución Acumulada (CDF).}
     \label{fig:dist_comparacion}
 \end{figure}
@@ -180,6 +180,13 @@ Una de las funciones de distribución más utilizadas y de mayor relevancia es l
 f_X(x) = \frac{1}{\sigma \sqrt{2\pi}} \exp \left( -\frac{(x - \mu)^2}{2\sigma^2} \right)
 \end{equation}
 
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{images/fundamentos_probabilidad/gaussiana.pdf}
+    \caption{Densidad Gaussiana. (a) Efecto de la media $\mu$ y la desviaci\'on est\'andar $\sigma$ sobre la forma de la campana. (b) Porcentaje del \'area contenida en los intervalos $[\mu - k\sigma, \mu + k\sigma]$ para $k = 1, 2, 3$.}
+    \label{fig:gaussiana_pdf}
+\end{figure}
+
 La PDF Gaussiana tiene la característica forma de campana y está completamente caracterizada por dos parámetros:
 
 \begin{itemize}
@@ -187,7 +194,7 @@ La PDF Gaussiana tiene la característica forma de campana y está completamente
     \item La \textbf{desviación estándar} ($\sigma$), que controla la dispersión o el ancho de la campana.
 \end{itemize}
 
-Aproximadamente el 68.3\% de los resultados están contenidos en el intervalo  $[\mu - \sigma, \mu + \sigma]$; el 95.4\% en el intervalo $[\mu - 2\sigma, \mu + 2\sigma]$; y el 99.7\% en el intervalo $[\mu - 3\sigma, \mu + 3\sigma]$.
+Aproximadamente el 68.3\% de los resultados están contenidos en el intervalo  $[\mu - \sigma, \mu + \sigma]$; el 95.4\% en el intervalo $[\mu - 2\sigma, \mu + 2\sigma]$; y el 99.7\% en el intervalo $[\mu - 3\sigma, \mu + 3\sigma]$, como se ilustra en la Figura~\ref{fig:gaussiana_pdf}(b).
 
 Esta distribución es excepcionalmente versátil y adecuada para modelar variables aleatorias continuas que resultan de la suma de un gran número de efectos pequeños, aditivos e independientes. Los errores de medición, por ejemplo, casi siempre se asumen (con gran éxito empírico) como variables con distribución Gaussiana.
 
@@ -565,7 +572,7 @@ Como hemos aprendido, la covarianza y la correlación son herramientas muy útil
 
 \begin{figure}[h]
     \centering
-    \includegraphics[width=0.6\linewidth]{images/confounding.png}
+    \includegraphics[width=0.6\linewidth]{images/fundamentos_probabilidad/confounding.png}
     \caption{Ilustración del efecto de confusión}
     \label{fig:placeholder}
 \end{figure}
