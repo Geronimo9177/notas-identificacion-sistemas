@@ -137,7 +137,7 @@ Dependiendo de la naturaleza de la variable aleatoria, la forma de la CDF varía
 
 En la Figura \ref{fig:dist_comparacion} se ilustra visualmente este contraste. Se observa cómo las variables continuas presentan funciones de densidad suaves y CDFs continuas, mientras que las variables discretas se caracterizan por sus funciones de masa discretas (PMF) y sus respectivas CDFs escalonadas.
 
-\begin{figure}[h]
+\begin{figure}[hbpt]
     \centering
     \includegraphics[width=\textwidth]{images/fundamentos_probabilidad/distribuciones_cdf.pdf}
     \caption{Comparación entre distribuciones de probabilidad continuas y discretas. Fila superior: Funciones de Densidad de Probabilidad (PDF) y Funciones de Masa (PMF). Fila inferior: Funciones de Distribución Acumulada (CDF).}
@@ -239,13 +239,11 @@ Es evidente a partir de la Ecuación \eqref{eq:mean_def} que cada valor posible 
 
 \paragraph{Propiedades fundamentales de la media y el valor esperado:}
 \begin{itemize}
-\item[i.] El valor esperado es un \textbf{operador lineal}. Por lo tanto, para constantes $\alpha_i$ y variables aleatorias $X_i$:
-
+\item[i.] El valor esperado es un operador lineal. Por lo tanto, para constantes $\alpha_i$ y variables aleatorias $X_i$:
 \begin{equation*}
 \mathbb{E} \left[ \sum_{i=1}^{M} \alpha_i X_i \right] = \sum_{i=1}^{M} \alpha_i \mathbb{E}[X_i]\end{equation*}
 
 \item[ii.] El valor esperado de una función determinística $g(\cdot)$ evaluada sobre una variable aleatoria $X$ es simplemente el promedio de la función ponderado por la PDF de $X$:
-
 \begin{equation*}
 \mathbb{E}[g(X)] = \int_{-\infty}^{\infty} g(x) f_X(x) dx
 \end{equation*}
@@ -263,14 +261,14 @@ La fluctuación de corriente $i$ en un cable con resistencia constante $R$ tiene
 
 \textbf{Solución:} La potencia disipada es $P = i^2 R$. Sabiendo que $f_I(i) = \frac{1}{b-a}$, calculamos la esperanza matemática:
 \begin{align*}
-\mathbb{E}[P] = \mathbb{E}[i^2 R] &= R \int_{a}^{b} i^2 \frac{1}{b-a} di \\
+\mathbb{E}[P] = \mathbb{E}[i^2 R] &= \int_{a}^{b} i^2 R \frac{1}{b-a} di \\
 &= \frac{R}{b-a} \left[ \frac{i^3}{3} \right]_{a}^{b} \\
 &= \frac{R}{3(b-a)} (b^3 - a^3) \\ 
 &= \frac{R}{3}(b^2+ab+a^2)
 \end{align*}
 \end{examplebox}
 
-\begin{examplebox}[Ejemplo: Media de una sinusoide en un instante dado] \label{ex:mean_sinusoid}
+\begin{examplebox}[Media de una sinusoide en un instante dado] \label{ex:mean_sinusoid}
 Determine el valor esperado de la variable aleatoria $y[k] = \sin(\omega k + \phi)$, donde $\phi$ es una fase aleatoria distribuida uniformemente en el intervalo $[-\pi, \pi]$.
 
 \textbf{Solución:} Dado que $\phi \sim \mathcal{U}(-\pi, \pi)$, su PDF es $f_\Phi(\phi) = \frac{1}{2\pi}$. Aplicando el valor esperado:
@@ -290,7 +288,7 @@ La definición del valor esperado, $\mathbb{E}[X]$, es una abstracción teórica
 \bar{y} = \frac{1}{N} \sum_{k=0}^{N-1} y[k]
 \end{equation}
 
-Esta ecuación asume que todas las observaciones tienen el mismo peso estadístico ($\alpha_k = 1/N$).
+Esta ecuación asume que todas las observaciones tienen el mismo peso estadístico.
 
 \paragraph{Propiedades de la Media Muestral} Al utilizar la media muestral para inferir el verdadero valor de $\mu_y$, es crucial comprender sus propiedades estadísticas, asumiendo que el proceso subyacente que genera a $y[k]$ es estacionario:
 
@@ -298,14 +296,6 @@ Esta ecuación asume que todas las observaciones tienen el mismo peso estadísti
 \item[i.] \textbf{Sesgo:} Un estimador es insesgado si su valor esperado coincide con el valor verdadero del parámetro. Para la media muestral, se cumple que $\mathbb{E}[\bar{y}] = \mu_y$, lo que significa que el estimador está perfectamente centrado y no tiene errores sistemáticos.
 
 \item[ii.] \textbf{Consistencia:} A medida que el número de observaciones $N$ tiende a infinito, la media muestral converge hacia el verdadero valor de la media ($\bar{y} \to \mu_y$). Es decir, más datos garantizan una mejor estimación.
-
-\item[iii.] \textbf{Varianza del Estimador:} Debido a que calculamos $\bar{y}$ a partir de variables aleatorias, $\bar{y}$ es, en sí misma, una variable aleatoria con su propia varianza. Si el proceso presenta correlaciones temporales, la variabilidad de nuestra estimación está dada por:
-
-\begin{equation} 
-\label{eq:sample_mean_var}
-\sigma_{\bar{y}}^2 = \frac{1}{N} \sum_{l=-(N-1)}^{N-1} \left( 1 - \frac{|l|}{N} \right) \sigma_{yy}[l]
-\end{equation}
-donde $\sigma_{yy}[l]$ es la función de auto-covarianza teórica de la señal.
 
 \item[iv.] \textbf{Robustez:} La media muestral presenta características de robustez muy pobres frente a valores atípicos (\textit{outliers}). Una sola observación anómala puede desplazar la estimación de la media en una cantidad arbitrariamente grande.
 
@@ -333,7 +323,7 @@ La varianza, y su extensión al caso multivariable (conocida como covarianza), s
 \item  La raíz cuadrada positiva de la varianza se conoce como la \textit{desviación estándar}, denotada por $\sigma_X$.
 \end{itemize}
 
-\begin{examplebox}[Ejemplo: Varianza de una variable con distribución de Laplace] \label{ex:var_laplace}
+\begin{examplebox}[Varianza de una variable con distribución de Laplace] \label{ex:var_laplace}
 Determine la varianza de una variable aleatoria $X$ que sigue una distribución de Laplace, cuya PDF está dada por:
 \begin{equation*}
 f_X(x) = \frac{1}{2b} \exp \left( - \frac{|x - \mu|}{b} \right)
@@ -382,7 +372,6 @@ Y = a + \sum_{i=1}^{M} b_i X_i = a + b^T X
 \end{equation}
 
 donde $b = [b_1, b_2, \dots, b_M]^T$ es un vector de coeficientes determinísticos y $a$ es una constante. Las propiedades de primer y segundo orden de $Y$ pueden expresarse como:
-
 \begin{align} 
 \mu_Y &= a + b^T \mu_X \label{eq:linear_mean} \\
 \sigma_Y^2 &= b^T \Sigma_X b \label{eq:linear_var}
@@ -461,13 +450,13 @@ El estadístico que mide esta relación lineal entre dos variables aleatorias se
 \end{equation}
 
 La covarianza es la propiedad de segundo orden de la PDF conjunta. Puede reescribirse  como:
-\begin{equation}
+\begin{equation} \label{eq:cov_def2}
 \sigma_{XY} = \mathbb{E}[XY] - \mathbb{E}[X]\mathbb{E}[Y]
 \end{equation}
 
 Claramente, si $Y = X$, obtenemos la varianza de $X$. Por lo tanto, la covarianza es una medida de la dispersión \textit{conjunta} de $X$ e $Y$.
 
-\begin{examplebox}[Ejemplo: Covarianza y Estimación por Mínimos Cuadrados] \label{ex:cov_ols}
+\begin{examplebox}[Covarianza y Estimación por Mínimos Cuadrados] \label{ex:cov_ols}
 Considere ajustar un modelo lineal (predictor) $\hat{Y} = \alpha X + \beta$ con el siguiente criterio de ajuste:
 \begin{equation*}
 \min_{\alpha, \beta} J(\alpha, \beta) = \min_{\alpha, \beta} \mathbb{E}[(Y - \hat{Y})^2] =\mathbb{E}[(Y - \alpha X - \beta)^2]
@@ -526,8 +515,7 @@ La correlación hereda todas las propiedades de la covarianza (simetría, invari
 
 Cuando la igualdad se cumple ($|\rho_{XY}| = 1$), implica que con probabilidad 1 existe una relación lineal determinística perfecta de la forma $Y = \alpha X + \beta$.
 
-Por otro lado, cuando $\sigma_{XY} = 0$ (y por ende $\rho_{XY} = 0$), se dice que las variables están incorrelacionadas. A partir de la definición de la covarianza, esta condición implica que el valor esperado del producto es el producto de los valores esperados:
-
+Por otro lado, cuando $\sigma_{XY} = 0$ (y por ende $\rho_{XY} = 0$), se dice que las variables están incorrelacionadas. A partir de la Ecuación~\eqref{eq:cov_def2}, esta condición implica que el valor esperado del producto es el producto de los valores esperados:
 \begin{equation} \label{eq:uncorrelated}
 \mathbb{E}[XY] = \mathbb{E}[X]\mathbb{E}[Y]
 \end{equation}
@@ -570,7 +558,7 @@ Finalmente, es crucial interpretar la correlación con cautela en el análisis d
 
 Como hemos aprendido, la covarianza y la correlación son herramientas muy útiles para resaltar las dependencias lineales entre un par de variables. Sin embargo, un factor crítico que exige atención al interpretar la correlación es el efecto de confusión (\textit{confounding}), el cual es esencialmente la manifestación de una relación aparente entre dos variables debido a la influencia oculta de una tercera variable común. 
 
-\begin{figure}[h]
+\begin{figure}[hbpt]
     \centering
     \includegraphics[width=0.6\linewidth]{images/fundamentos_probabilidad/confounding.png}
     \caption{Ilustración del efecto de confusión}
@@ -581,7 +569,7 @@ La correlación ordinaria mide la dependencia lineal \textit{total} (directa e i
 
 El siguiente ejemplo demuestra teóricamente el concepto de confusión.
 
-\begin{examplebox}[Ejemplo: El Efecto de Confusión] \label{ex:confounding}
+\begin{examplebox}[El Efecto de Confusión] \label{ex:confounding}
 Considere dos variables aleatorias $X = 2Z + 3W$ e $Y = Z + V$, donde $V$, $W$ y $Z$ son variables aleatorias de media cero. Además, se sabe que $W$, $V$ y $Z$ están incorrelacionadas entre sí (es decir, $\sigma_{VW} = \sigma_{WZ} = \sigma_{VZ} = 0$).
 
 Evaluando la covarianza entre $X$ e $Y$ obtenemos:
@@ -634,7 +622,7 @@ Siguiendo el procedimiento anterior, se puede demostrar que la expresión genera
 
 Observe que, si $\rho_{YZ} = 0$ y $\rho_{ZX} = 0$, la correlación parcial se reduce exactamente a la correlación ordinaria ($\rho_{XY.Z} = \rho_{XY}$), como es de esperar cuando no hay efecto de confusión.
 
-\begin{examplebox}[Ejemplo: Correlación Parcial] \label{ex:partial_corr}
+\begin{examplebox}[Correlación Parcial] \label{ex:partial_corr}
 Calcule la correlación parcial entre $Y$ y $X$ basándose en las variables del Ejemplo \ref{ex:confounding}.
 
 \textbf{Solución:} Primero, se calculan las correlaciones ordinarias. Sabiendo que $\operatorname{var}(X) = 4\sigma_Z^2 + 9\sigma_W^2$ y $\operatorname{var}(Y) = \sigma_Z^2 + \sigma_V^2$, tenemos:

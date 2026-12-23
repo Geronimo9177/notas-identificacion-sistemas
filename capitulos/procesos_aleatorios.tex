@@ -2,17 +2,16 @@
 
 Este capitulo está dedicado a los conceptos fundamentales de las señales y procesos aleatorios en tiempo discreto, con especial énfasis en las nociones de realización, estacionariedad y ergodicidad.
 
-A modo de motivación, considere las mediciones de cuatro variables físicas diferentes: la temperatura en un lazo de control industrial, la velocidad del viento en una región geográfica específica, los precios de cierre diarios de un índice bursátil, y el electrocardiograma (ECG) de un paciente. Las variaciones en estas señales no pueden ser explicadas de manera completa o precisa por ninguna función matemática conocida, ni es posible identificar todas las causas exactas que las provocan. 
+A modo de motivación, considere las mediciones de cuatro variables físicas diferentes: la temperatura en un lazo de control industrial, la velocidad del viento en una región geográfica específica, el electrocardiograma (ECG) de un paciente y los precios de cierre diarios de un índice bursátil, mostradas en la Figura~\ref{fig:examples_random_signals}. Las variaciones en estas señales no pueden ser explicadas de manera completa o precisa por ninguna función matemática conocida, ni es posible identificar todas las causas exactas que las provocan.
 
-
-\begin{figure}[h]
+\begin{figure}[htbp]
     \centering
     \includegraphics[width=0.7\linewidth]{images/procesos_aleatorios/senales_aleatorias.pdf}
-    \caption{Ejemplos de señales aleatorias}
+    \caption{Ejemplos de señales aleatorias.}
     \label{fig:examples_random_signals}
 \end{figure}
 
-Al igual que en el caso de las variables aleatorias aisladas, recurrimos a la teoría de la probabilidad. El enfoque probabilístico consiste en predecir las posibles trayectorias de evolución de la señal y luego asociar probabilidades a cada uno de esos posibles resultados. Esta es la idea central del análisis de señales aleatorias.
+Al igual que en el caso de las variables aleatorias, recurrimos a la teoría de la probabilidad. El enfoque probabilístico consiste en predecir las posibles trayectorias de evolución de la señal y luego asociar probabilidades a cada uno de esos posibles resultados. Esta es la idea central del análisis de señales aleatorias.
 
 \section{Definiciones Fundamentales}
 
@@ -52,7 +51,7 @@ Al utilizar el término ``aleatoriedad'', es de vital importancia prestar atenci
 
 El siguiente ejemplo ilustran estas realidades.
 
-\begin{examplebox}[Ejemplo: Precios del mercado de valores] \label{ex:stock_market}
+\begin{examplebox}[Precios del mercado de valores] \label{ex:stock_market}
 Considere el problema de predecir el precio de una acción bursátil. La primera dificultad radica en la falta de un conocimiento completo de todos los factores que influyen en el precio. Incluso si fuéramos capaces de enumerar todos los factores, muchos de ellos (como la situación política mundial o la psicología de los inversores) son directamente imposibles de medir cuantitativamente de forma exacta.
 \end{examplebox}
 
@@ -68,9 +67,9 @@ Estas observaciones pueden provenir de un proceso aleatorio, de un proceso deter
 
 La noción de realización es el concepto central de la teoría de señales aleatorias, y es la clave para entender el mayor desafío en el análisis de series de tiempo.
 
-Como se mencionó anteriormente, una serie de tiempo es una colección ordenada de observaciones. Sin embargo, debido a que la señal es aleatoria, cada observación es solo una de las múltiples posibilidades probabilísticas. Como resultado, un registro único de datos es solo uno de los infinitos conjuntos de observaciones que pudieron haber ocurrido. Por esta razón, a un registro de longitud finita de un proceso aleatorio se le llama una \textit{realización} del proceso.
+Como se mencionó anteriormente, una serie de tiempo es una colección ordenada de observaciones. Sin embargo, debido a que la señal es aleatoria, cada observación es solo una de las múltiples posibilidades. Como resultado, un registro único de datos es solo uno de los infinitos conjuntos de observaciones que pudieron haber ocurrido. Por esta razón, a un registro de longitud finita de un proceso aleatorio se le llama una \textit{realización} del proceso.
 
-\begin{examplebox}[Ejemplo: Medición de nivel de líquido con múltiples sensores]
+\begin{examplebox}[Medición de nivel de líquido con múltiples sensores]
 Considere el experimento de medir el nivel de líquido en un tanque de almacenamiento. Despreciando cualquier pérdida, el nivel físico real es constante. 
 
 \begin{figure}[H]
@@ -112,8 +111,6 @@ Como se ilustra en la Figura \ref{fig:estacionariedad_comparacion}, una simple i
 \end{figure}
 
 \subsection{Estacionariedad Estricta}
-
-De manera intuitiva, un proceso es estacionario si su comportamiento estadístico no cambia por un desplazamiento en el tiempo. Formalmente:
 
 \begin{definition}
 Un proceso aleatorio es estrictamente estacionario si todas sus propiedades estadísticas permanecen invariantes ante desplazamientos en el tiempo. Es decir, la función de densidad de probabilidad conjunta de cualquier conjunto de observaciones cumple que:
@@ -159,7 +156,7 @@ De aquí en adelante, cuando se utilice el término ``estacionario'', se asumir�
 
 Para ilustrar por qué las propiedades de segundo orden son suficientes para el modelado lineal, consideremos el siguiente ejemplo de ajuste de un modelo auto-regresivo.
 
-\begin{examplebox}[Ejemplo: Las propiedades de segundo orden en el modelado] \label{ex:ar_modeling}
+\begin{examplebox}[Las propiedades de segundo orden en el modelado] \label{ex:ar_modeling}
 El modelo Auto-Regresivo (AR) es una herramienta lineal muy popular para predecir el curso de un proceso aleatorio. Suponga que deseamos ajustar un modelo AR de primer orden, AR(1), a una serie de tiempo de media cero $x[k]$. Este modelo pronostica la serie como una función lineal de su pasado inmediato:
 \begin{equation*}
 \hat{x}[k] = -a_1 x[k-1]
@@ -186,11 +183,11 @@ Este resultado demuestra que, mientras la covarianza en el retraso 1 y la varian
 
 \subsection{No Estacionariedad}
 
-Como señalamos anteriormente, la estacionariedad es en gran medida una idealización de la realidad, al igual que la linealidad es una idealización del mundo físico. No existe ningún proceso real cuyas propiedades estadísticas permanezcan inmutables para siempre. 
+Como señalamos anteriormente, la estacionariedad es en gran medida una idealización de la realidad, al igual que la linealidad es una idealización del mundo físico. No existe ningún proceso real cuyas propiedades estadísticas permanezcan invariantes en el tiempo. 
 
 Cualquier señal que viole alguna de las condiciones de la Definición \ref{def:wss} se considera un proceso no estacionario. Un ejemplo analítico clásico es el de una onda senoidal con una fase aleatoria acotada.
 
-\begin{examplebox}[Ejemplo: Un Proceso No Estacionario] \label{ex:non_stationary_sine}
+\begin{examplebox}[Un Proceso No Estacionario] \label{ex:non_stationary_sine}
 Considere la señal aleatoria:
 \begin{equation*}
 x[k] = A\cos(\omega k + \phi)
@@ -264,7 +261,7 @@ x[k] - x[k-1] = e[k]
 
 Esta ecuación indica que si tomamos la primera diferencia de la señal, la serie resultante posee un comportamiento perfectamente estacionario. Por esta razón, un proceso integrador también se conoce como \textit{proceso estacionario en diferencias} (\textit{difference stationary}). 
 
-Como se evidencia claramente en la Figura \ref{fig:caminata_diferenciada}, la primera diferencia transforma una caminata aleatoria en una señal puramente estacionaria.
+Como se evidencia claramente en la Figura \ref{fig:caminata_diferenciada}, la primera diferencia transforma una caminata aleatoria en una señal estacionaria.
 
 \begin{figure}[h]
     \centering
@@ -286,13 +283,13 @@ Para los procesos estacionarios, el segundo requerimiento matemático sobre la s
 Esencialmente, los datos se obtienen a lo largo del tiempo (o del espacio/frecuencia), mientras que las propiedades estadísticas teóricas se definen en el espacio de resultados posibles en cualquier instante dado. La estipulación básica es que las estimaciones calculadas a partir de promedios temporales deben servir como representantes adecuados de las propiedades estadísticas teóricas.
 
 \begin{definition}[Ergodicidad]
-Un proceso estacionario se denomina \textit{ergódico} si el promedio calculado a lo largo del tiempo sobre una única realización sirve como un representante matemáticamente válido del verdadero valor teórico cuando el número de observaciones $N \to \infty$.
+Un proceso se denomina \textit{ergódico} si el promedio calculado a lo largo del tiempo sobre una única realización sirve como un representante matemáticamente válido del verdadero valor teórico cuando el número de observaciones $N \to \infty$.
 \end{definition}
 
 \begin{figure}[h]
     \centering
     \includegraphics[width=0.6\linewidth]{images/procesos_aleatorios/ergodicity_schematic.png}
-    \caption{Esquema ilustrando la diferencia entre el promedio de ensamble (vertical) y el promedio temporal (horizontal).}
+    \caption{Esquema ilustrando la ergodicidad.}
     \label{fig:ergodicidad}
 \end{figure}
 

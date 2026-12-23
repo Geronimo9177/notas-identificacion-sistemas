@@ -117,14 +117,14 @@ Cabe resaltar que, aunque el estimador de la ACF supone que el proceso es estaci
 
 La motivación principal para introducir la ACVF y la ACF proviene del problema de la predicción. Por lo tanto, resulta sumamente útil interpretar estas medidas en dicho contexto.
 
-\begin{examplebox}[Ejemplo: El rol de la ACF en los pronósticos] \label{ex:acf_forecast}
+\begin{examplebox}[El rol de la ACF en los pronósticos] \label{ex:acf_forecast}
 Considere el pronóstico de una serie $v[k]$ en un instante futuro $k+l$, dada únicamente la información en el instante actual $k$, utilizando un modelo lineal simple:
 \begin{equation} \label{eq:simple_predictor}
 \hat{v}[k + l | v[k]] = \alpha v[k]
 \end{equation}
-donde $\hat{v}$ denota la predicción de la variable y la notación $\hat{v}[k + l | v[k]]$ debe leerse como ``la predicción de $v[k+l]$ dado $v[k]$''.
+donde $\hat{v}$ denota la predicción de la variable y la notación $\hat{v}[k + l | v[k]]$ debe leerse como ``la predicción de $v[k+l]$ dado $v[k]$''. Sin pérdida de generalidad, asumimos que la serie tiene media cero. 
 
-Sin pérdida de generalidad, asumimos que la serie tiene media cero. Un criterio clásico es elegir el parámetro $\alpha$ de modo que minimice el error cuadrático medio de predicción:
+Un criterio clásico es elegir el parámetro $\alpha$ de modo que minimice el error cuadrático medio de predicción:
 \begin{equation*}
 \min_{\alpha} \mathbb{E} \left[ (v[k+l] - \hat{v}[k+l|v[k]])^2 \right] = \min_{\alpha} \mathbb{E} \left[ (v[k+l] - \alpha v[k])^2 \right]
 \end{equation*}
@@ -146,7 +146,7 @@ Es decir, el coeficiente óptimo para este predictor lineal de $l$ pasos hacia a
 
 El siguiente ejemplo destaca aún más el rol de la auto-covarianza en la estimación de modelos lineales de series de tiempo, un tema que será central en capítulos posteriores.
 
-\begin{examplebox}[Ejemplo: Mejor predictor lineal para un proceso AR(2)] \label{ex:ar2_predictor}
+\begin{examplebox}[Mejor predictor lineal para un proceso AR(2)] \label{ex:ar2_predictor}
 Determine el predictor lineal óptimo (mínimo error cuadrático medio) para un proceso auto-regresivo de segundo orden:
 \begin{equation} \label{eq:ar2_model}
 \hat{v}[k] = \phi_{1} v[k-1] + \phi_{2} v[k-2]
@@ -272,7 +272,7 @@ donde $z_{\alpha/2}$ es el cuantil de la distribución normal estándar correspo
 
 Si los coeficientes de auto-correlación estimados para $l > 0$ se mantienen dentro de estos rangos, puede considerarse que la serie no presenta correlaciones significativas y, por tanto, se comporta como ruido blanco.
 
-\begin{examplebox}[Ejemplo: Whiteness Test utilizando la ACF] \label{whiteness_test}
+\begin{examplebox}[Whiteness Test utilizando la ACF] \label{whiteness_test}
 
 Supongamos que se tienen $ N = 512 $ observaciones de una serie de tiempo y se desea evaluar si esta presenta alguna estructura aprovechable o, por el contrario, puede considerarse ruido blanco. Para ello, se estima la función de auto-correlación hasta un retardo máximo de 20 y se superpone el intervalo de confianza al 95\%, dado por:
 
@@ -311,13 +311,11 @@ Para procesos estacionarios, la media es constante, y la CCVF depende únicament
 
 
 Dado un conjunto finito de datos de longitud \( N \), la CCVF puede estimarse mediante:
-
 \begin{equation}
 \hat{\sigma}_{yv}[l] = \frac{1}{N} \sum_{k=l}^{N-1} (y[k] - \bar{y})(v[k - l] - \bar{v}), \quad l \geq 0
 \end{equation}
 
 Al igual que ocurre con la covarianza o la ACVF, la CCVF es sensible a la elección de unidades para \( y[k] \) y \( v[k] \). Por ello, se emplea una versión normalizada conocida como la función de correlación cruzada (CCF, por sus siglas en inglés):
-
 \begin{equation}
 \rho_{yv}[l] = \frac{\sigma_{yv}[l]}{\sqrt{\sigma_{yy}[0] \sigma_{vv}[0]}}
 \end{equation}
@@ -326,13 +324,11 @@ Al igual que ocurre con la covarianza o la ACVF, la CCVF es sensible a la elecci
  
 
 La CCF se estima a partir de datos finitos como:
-
 \begin{equation}
 \hat{\rho}_{yv}[l] = \frac{\hat{\sigma}_{yv}[l]}{\sqrt{\hat{\sigma}_{yy}[0] \hat{\sigma}_{vv}[0]}}
 \end{equation}
 
 De esta definición se sigue que los valores de la CCF están acotados:
-
 \begin{equation*}
 |\rho_{yv}[l]| \leq 1 \quad \forall l
 \end{equation*}
@@ -344,13 +340,11 @@ Una diferencia importante con respecto a la ACF es que la CCF no es simétrica. 
 
 \paragraph{Nota sobre convenciones}
 Algunos textos y paquetes de software utilizan una definición alternativa de la CCVF:
-
 \begin{equation}
 \tilde{\sigma}_{yv}[l] = \mathbb{E}[(y[k + l] - \mu_y)(v[k] - \mu_v)]
 \end{equation}
 
 Esta convención no altera las propiedades teóricas, pero sí afecta la interpretación: ambas definiciones son imágenes especulares entre sí, es decir,
-
 \begin{equation*}
 \tilde{\sigma}_{yv}[-l] = \sigma_{yv}[l]
 \end{equation*}
@@ -365,7 +359,7 @@ La CCF posee varias propiedades útiles que la convierten en una herramienta muy
 
     \item[ii.] Esta propiedad de asimetría es útil en la estimación del retardo en un sistema lineal e invariante en el tiempo.
 
-    \begin{examplebox}[Ejemplo: Uso de la CCF para estimar retardos] \label{ex:ccf_delay}
+    \begin{examplebox}[Uso de la CCF para estimar retardos] \label{ex:ccf_delay}
     Considere la medición de un sistema de ganancia pura con retardo:
     \begin{equation*}
     y[k] = A u[k - D] + v[k]
@@ -504,7 +498,7 @@ El procedimiento computacional se deriva directamente del de correlación parcia
 
 Este procedimiento computacional se demuestra a continuación sobre un proceso AR(1).
 
-\begin{examplebox}[Ejemplo: Cálculo de la PACF de un proceso AR(1)] \label{ex:pacf_computation}
+\begin{examplebox}[Cálculo de la PACF de un proceso AR(1)] \label{ex:pacf_computation}
 Encuentre la PACF de un proceso AR(1) definido por $v[k] = -d_1 v[k - 1] + e[k]$, en los retardos $l = 1$ y $l = 2$.
 
 \textbf{Solución:} Para el primer retardo no hay variables intermedias:
@@ -534,7 +528,6 @@ Mas adelante se mostrara que la ACF teórica del proceso AR(1) es $\rho_{vv}[l] 
 \begin{equation*}
 \phi_{vv}[2] = \frac{(-d_1)^2 - (-d_1)^2}{1 - (-d_1)^2} = 0
 \end{equation*}
-En una etapa posterior del curso, se demostrará formalmente que $\phi_{vv}[l] = 0$ para todos los retardos $l \geq 2$.
 \end{examplebox}
 
 Algunas observaciones importantes:
@@ -578,7 +571,7 @@ El procedimiento se resume a continuación:
 \end{enumerate}
 
 
-\begin{examplebox}[Ejemplo: detección de dependencia directa] \label{cap:example-ar1}
+\begin{examplebox}[detección de dependencia directa] \label{cap:example-ar1}
     
 
 Para ilustrar el poder de la PACF para detectar relaciones directas en un proceso, consideremos una señal generada a partir de una ecuación en diferencias de primer orden:
@@ -589,7 +582,7 @@ v[k] = 0.8\, v[k-1] + e[k]
 
 donde \( e[k] \) es un ruido blanco. Esta ecuación describe un proceso en el que \( v[k] \) depende directamente solo del valor anterior \( v[k-1] \). Sin embargo, al desarrollar recursivamente esta relación, se observa que \( v[k] \) también contiene contribuciones indirectas de muestras más antiguas, como \( v[k-2], v[k-3], \dots \), aunque mediadas por \( v[k-1] \).
 
-Para confirmar este comportamiento, se generó una muestra de este proceso en MATLAB y se calcularon tanto la ACF como la PACF. En la Figura \ref{fig:acf_pacf}, se observa que la ACF presenta una caída exponencial, reflejando tanto la dependencia directa como las indirectas, mientras que la PACF identifica correctamente que solo el primer retardo (\( l = 1 \)) contiene una correlación directa significativa.
+Para confirmar este comportamiento, se generó una muestra de este proceso y se calcularon tanto la ACF como la PACF. En la Figura \ref{fig:acf_pacf}, se observa que la ACF presenta una caída exponencial, reflejando tanto la dependencia directa como las indirectas, mientras que la PACF identifica correctamente que solo el primer retardo (\( l = 1 \)) contiene una correlación directa significativa.
 
 Ambas funciones se muestran junto con sus respectivas bandas de confianza al 95\%, que permiten determinar visualmente qué coeficientes son  significativos.
 
